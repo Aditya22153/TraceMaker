@@ -1,0 +1,86 @@
+"""Database tables.
+
+master_documents  - uploaded master PDFs + baseline word geometry
+buyers_deliveries - one row per fingerprinted copy (its integer id IS the forensic payload)
+leak_scans        - audit log of every leak scan
+webhook_events    - Razorpay webhook log (idempotency + debugging)
+"""
+from __future__ import annotations
+
+import uuid
+from datetime import datetime, timezone
+from typing import Optional
+
+from sqlalchemy import DateTime, Float, ForeignKey, Integer, String, Text, Uuid
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from database import Base
+
+DEFAULT_DETERRENCE_TEXT = (
+    "Forensically fingerprinted to this account. Unauthorized sharing results in immediate batch termination."
+)
+
+
+def _uuid() -> str:
+    return str(uuid.uuid4())
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class MasterDocument(Base):
+    __tablename__ = "master_documents"
+
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    title: Mapped[str] = mapped_column(String(255))
+    original_filename: Mapped[str] = mapped_column(String(255))
+    file_path: Mapped[str] = mapped_column(String(500))
+    deterrence_text: Mapped[str] = mapped_column(String(500), default=DEFAULT_DETERRENCE_TEXT)
+    reference_map_json: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+    deliveries: Mapped[list["BuyerDelivery"]] = relationship(back_populates="document")
+
+
+class BuyerDelivery(Base):
+    __tablename__ = "buyers_deliveries"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    document_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("master_documents.id"), index=True)
+    buyer_name: Mapped[str] = mapped_column(String(255))
+    buyer_email: Mapped[str] = mapped_column(String(255), index=True)
+    buyer_phone: Mapped[str] = mapped_column(String(50))
+    payment_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True, index=True)
+    fingerprint_hex: Mapped[str] = mapped_column(String(16))
+    status: Mapped[str] = mapped_column(String(16), default="ACTIVE", index=True)
+    output_file_path: Mapped[str] = mapped_column(String(500), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+    document: Mapped[MasterDocument] = relationship(back_populates="deliveries")
+
+
+class LeakScan(Base):
+    __tablename__ = "leak_scans"
+
+    id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    document_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("master_documents.id"), index=True)
+    matched_delivery_id: Mapped[Optional[int]] = mapped_column(
+        Integer, ForeignKey("buyers_deliveries.id"), nullable=True
+    )
+    confidence_score: Mapped[float] = mapped_column(Float, default=0.0)
+    uploaded_filename: Mapped[str] = mapped_column(String(255))
+    scanned_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class WebhookEvent(Base):
+    __tablename__ = "webhook_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    event_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True, unique=True)
+    event_type: Mapped[str] = mapped_column(String(100))
+    payment_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    status: Mapped[str] = mapped_column(String(32))
+    detail: Mapped[str] = mapped_column(Text, default="")
+    delivery_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
