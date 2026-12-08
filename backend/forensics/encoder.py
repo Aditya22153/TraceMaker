@@ -6,6 +6,10 @@ relative to the master baseline. The payload repeats across every eligible line 
 document so that even a partial leak can be traced.
 
 Secondary layer: an encrypted + authenticated token is stored in a custom PDF info key.
+
+Font safety: nothing here depends on OS fonts or font file paths. Words are redrawn with
+the document's own embedded font (inserted AFTER redaction so the resource can't be
+stripped) or with PyMuPDF's built-in Base-14 fonts ("helv", "tiro", "cour", ...).
 """
 from __future__ import annotations
 
@@ -43,9 +47,9 @@ class EncodeStats:
         return self.__dict__.copy()
 
 
-def analyze_master(path: str) -> dict[str, Any]:
-    """Build the reference map for a master PDF (called on upload)."""
-    doc = open_pdf(path=path)
+def analyze_master(data: bytes) -> dict[str, Any]:
+    """Build the reference map for a master PDF (called on upload). Takes the PDF *bytes*."""
+    doc = open_pdf(data=data)
     try:
         return build_reference_map(doc)
     finally:
@@ -81,13 +85,17 @@ def _supports(font, text: str) -> bool:
 
 
 class _FontResolver:
-    """Chooses a font for a redrawn word. Tries the document's own embedded font first."""
+    """Chooses a font for a redrawn word. Tries the document's own embedded font first.
+
+    ``resolve`` returns ``(fontname, fontbuffer_or_None)``. The embedded font is NOT inserted
+    into the page here - the caller inserts it after redactions have been applied.
+    """
 
     def __init__(self, doc, use_embedded: bool) -> None:
         self.doc = doc
         self.use_embedded = use_embedded
         self._buffers: dict[tuple[int, str], Optional[bytes]] = {}
-        self._inserted: dict[tuple[int, str], str] = {}
+        self._fonts: dict[int, Any] = {}  # id(buffer) -> fitz.Font (avoid re-parsing per word)
         self._base14: dict[str, Any] = {}
         self.embedded_hits = 0
 
@@ -109,29 +117,28 @@ class _FontResolver:
         self._buffers[key] = buf
         return buf
 
-    def resolve(self, page, span: dict, text: str, size: float, target_width: float) -> Optional[str]:
-        """Return a font name usable with page.insert_text, or None when the word can't be redrawn."""
+    def resolve(self, page, span: dict, text: str, size: float, target_width: float) -> Optional[tuple[str, Optional[bytes]]]:
+        """Return (fontname, fontbuffer) for page.insert_text, or None when the word can't be redrawn."""
         if self.use_embedded:
             buf = self._buffer(page, span["font"])
             if buf:
                 try:
-                    font = fitz.Font(fontbuffer=buf)
+                    font = self._fonts.get(id(buf))
+                    if font is None:
+                        font = fitz.Font(fontbuffer=buf)
+                        self._fonts[id(buf)] = font
                     if _supports(font, text) and abs(font.text_length(text, size) - target_width) <= 0.06 * target_width:
-                        key = (page.number, _strip_subset(span["font"]))
-                        if key not in self._inserted:
-                            name = "tm" + hashlib.md5(f"{key}".encode()).hexdigest()[:8]
-                            page.insert_font(fontname=name, fontbuffer=buf)
-                            self._inserted[key] = name
+                        name = "tm" + hashlib.md5(f"{_strip_subset(span['font'])}".encode()).hexdigest()[:8]
                         self.embedded_hits += 1
-                        return self._inserted[key]
+                        return name, buf
                 except Exception:  # noqa: BLE001
                     pass
         name = _base14_name(span["font"], span["flags"])
         if name not in self._base14:
-            self._base14[name] = fitz.Font(name)
+            self._base14[name] = fitz.Font(name)  # built-in Base-14: no file needed
         if not _supports(self._base14[name], text):
             return None
-        return name
+        return name, None
 
 
 def _collect_spans(page) -> list[dict[str, Any]]:
@@ -172,6 +179,22 @@ def _rgb(color: int) -> tuple[float, float, float]:
     return ((color >> 16) & 255) / 255.0, ((color >> 8) & 255) / 255.0, (color & 255) / 255.0
 
 
+def _draw_word(page, job: dict[str, Any], inserted: set[str]) -> None:
+    """Redraw one word. Embedded font is inserted lazily (after redaction); any failure
+    falls back to a built-in Base-14 font so the PDF never fails with 'need font file or buffer'."""
+    name, buf = job["font"], job["fontbuf"]
+    try:
+        if buf is not None and name not in inserted:
+            page.insert_font(fontname=name, fontbuffer=buf)
+            inserted.add(name)
+        page.insert_text(job["point"], job["text"], fontname=name, fontsize=job["size"], color=job["color"])
+        return
+    except Exception:  # noqa: BLE001
+        pass
+    safe_text = job["text"].encode("latin-1", "replace").decode("latin-1")
+    page.insert_text(job["point"], safe_text, fontname=job["fallback"], fontsize=job["size"], color=job["color"])
+
+
 # ---------------------------------------------------------------------------
 # Footer
 # ---------------------------------------------------------------------------
@@ -194,6 +217,7 @@ def _wrap(text: str, fontname: str, size: float, max_width: float) -> list[str]:
 def _add_footer(page, text: str) -> None:
     size = 7.0
     rect = page.rect
+    text = text.encode("latin-1", "replace").decode("latin-1")  # helv is Latin-1 only
     lines = _wrap(text, "helv", size, rect.width - 72)
     y = rect.height - 12 - (len(lines) - 1) * (size + 2)
     for line in lines:
@@ -214,7 +238,7 @@ def _add_footer(page, text: str) -> None:
 # ---------------------------------------------------------------------------
 
 def fingerprint_pdf(
-    master_path: str,
+    master_bytes: bytes,
     reference_map: dict[str, Any],
     delivery_id: int,
     output_path: str,
@@ -223,11 +247,11 @@ def fingerprint_pdf(
     secret: str = "change-me",
     use_embedded_fonts: bool = True,
 ) -> EncodeStats:
-    """Create a uniquely fingerprinted copy of ``master_path`` at ``output_path``."""
+    """Create a uniquely fingerprinted copy of the master PDF (given as bytes) at ``output_path``."""
     bits = encode_payload(delivery_id)
     stats = EncodeStats(delivery_id=delivery_id, fingerprint_hex=payload_to_hex(bits), pages=reference_map["page_count"])
 
-    doc = open_pdf(path=master_path)
+    doc = open_pdf(data=master_bytes)
     try:
         resolver = _FontResolver(doc, use_embedded_fonts)
         for page_map in reference_map["pages"]:
@@ -248,10 +272,11 @@ def fingerprint_pdf(
                     if span is None:
                         stats.slots_skipped += 1
                         continue
-                    font = resolver.resolve(page, span, word["t"], span["size"], bbox[2] - bbox[0])
-                    if font is None:
+                    resolved = resolver.resolve(page, span, word["t"], span["size"], bbox[2] - bbox[0])
+                    if resolved is None:
                         stats.slots_skipped += 1
                         continue
+                    font_name, font_buf = resolved
                     bit = int(bits[(line["slot_start"] + j) % PAYLOAD_BITS])
                     shift = SHIFT_PT if bit else -SHIFT_PT
                     height = bbox[3] - bbox[1]
@@ -261,7 +286,9 @@ def fingerprint_pdf(
                             "redact": fitz.Rect(bbox[0] + 0.15, mid - 0.2 * height, bbox[2] - 0.15, mid + 0.2 * height),
                             "point": fitz.Point(bbox[0] + shift, span["origin"][1]),
                             "text": word["t"],
-                            "font": font,
+                            "font": font_name,
+                            "fontbuf": font_buf,
+                            "fallback": _base14_name(span["font"], span["flags"]),
                             "size": span["size"],
                             "color": _rgb(span["color"]),
                         }
@@ -273,9 +300,10 @@ def fingerprint_pdf(
             for job in jobs:
                 page.add_redact_annot(job["redact"], fill=False)
             page.apply_redactions(images=fitz.PDF_REDACT_IMAGE_NONE, graphics=fitz.PDF_REDACT_LINE_ART_NONE)
-            # ...and redraw them with the micro-shift, same font / size / colour.
+            # ...and redraw them with the micro-shift. Embedded fonts are registered NOW (post-redaction).
+            inserted: set[str] = set()
             for job in jobs:
-                page.insert_text(job["point"], job["text"], fontname=job["font"], fontsize=job["size"], color=job["color"])
+                _draw_word(page, job, inserted)
                 stats.slots_applied += 1
 
         for page in doc:
