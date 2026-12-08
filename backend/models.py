@@ -1,6 +1,6 @@
 """Database tables.
 
-master_documents  - uploaded master PDFs + baseline word geometry
+master_documents  - uploaded master PDFs (bytes stored in Postgres) + baseline word geometry
 buyers_deliveries - one row per fingerprinted copy (its integer id IS the forensic payload)
 leak_scans        - audit log of every leak scan
 webhook_events    - Razorpay webhook log (idempotency + debugging)
@@ -11,8 +11,8 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional
 
-from sqlalchemy import DateTime, Float, ForeignKey, Integer, String, Text, Uuid
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import DateTime, Float, ForeignKey, Integer, LargeBinary, String, Text, Uuid
+from sqlalchemy.orm import Mapped, deferred, mapped_column, relationship
 
 from database import Base
 
@@ -35,7 +35,10 @@ class MasterDocument(Base):
     id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
     title: Mapped[str] = mapped_column(String(255))
     original_filename: Mapped[str] = mapped_column(String(255))
-    file_path: Mapped[str] = mapped_column(String(500))
+    # Legacy column, no longer used (kept so the existing Neon table keeps working).
+    file_path: Mapped[Optional[str]] = mapped_column(String(500), nullable=True, default="")
+    # The master PDF itself: BYTEA on PostgreSQL. Deferred so list queries don't load megabytes.
+    file_data: Mapped[Optional[bytes]] = deferred(mapped_column(LargeBinary, nullable=True))
     deterrence_text: Mapped[str] = mapped_column(String(500), default=DEFAULT_DETERRENCE_TEXT)
     reference_map_json: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
