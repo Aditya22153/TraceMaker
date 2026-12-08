@@ -31,6 +31,14 @@ def issue_delivery(
     payment_id: Optional[str] = "MANUAL",
 ) -> BuyerDelivery:
     """Create the buyer row, embed the fingerprint (id == payload), verify it, and persist."""
+    # Master PDF bytes come from PostgreSQL (BYTEA), not from local disk.
+    master_bytes = bytes(doc.file_data) if doc.file_data else b""
+    if not master_bytes:
+        raise DeliveryError(
+            "The master PDF is not stored in the database (it was uploaded before the storage change). "
+            "Please re-upload it."
+        )
+
     delivery = BuyerDelivery(
         document_id=doc.id,
         buyer_name=name,
@@ -50,7 +58,7 @@ def issue_delivery(
         stats = None
         for use_embedded in (True, False):
             stats = fingerprint_pdf(
-                doc.file_path,
+                master_bytes,
                 reference,
                 delivery.id,
                 str(out_path),
