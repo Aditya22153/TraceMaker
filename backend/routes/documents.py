@@ -44,17 +44,13 @@ async def upload_master(
     except InvalidPdfError as exc:
         raise HTTPException(400, str(exc)) from exc
 
-    doc_id = str(uuid.uuid4())
-    path = settings.masters_dir / f"{doc_id}.pdf"
-    path.write_bytes(data)
+    # Analyse straight from memory - nothing is written to local disk.
     try:
-        reference = analyze_master(str(path))
+        reference = analyze_master(data)
     except InvalidPdfError as exc:
-        path.unlink(missing_ok=True)
         raise HTTPException(400, str(exc)) from exc
 
     if reference["total_slots"] < PAYLOAD_BITS * 2:
-        path.unlink(missing_ok=True)
         raise HTTPException(
             422,
             "This PDF has too little selectable text to carry a fingerprint "
@@ -65,10 +61,11 @@ async def upload_master(
     raw_name = file.filename or "master.pdf"
     clean_title = (title or "").strip() or re.sub(r"\.pdf$", "", raw_name, flags=re.I)
     doc = MasterDocument(
-        id=doc_id,
+        id=str(uuid.uuid4()),
         title=clean_title[:255],
         original_filename=raw_name[:255],
-        file_path=str(path),
+        file_path="",
+        file_data=data,  # stored as BYTEA in Neon PostgreSQL
         deterrence_text=(deterrence_text or "").strip()[:500] or DEFAULT_DETERRENCE_TEXT,
         reference_map_json=json.dumps(reference, separators=(",", ":")),
     )
@@ -79,7 +76,7 @@ async def upload_master(
 
 @router.get("")
 def list_documents(db: Session = Depends(get_db)):
-    docs = db.scalars(select(MasterDocument).order_by(MasterDocument.created_at.desc())).all()
+    docs = db.scalars(select(MasterDocument).order_by(MasterDocument.created_at.desc())).all()  # file_data is deferred
     deliveries = dict(
         db.execute(select(BuyerDelivery.document_id, func.count(BuyerDelivery.id)).group_by(BuyerDelivery.document_id)).all()
     )
