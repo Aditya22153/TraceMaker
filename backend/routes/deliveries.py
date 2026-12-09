@@ -8,6 +8,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, joinedload
 
+from auth import current_user_id
 from database import get_db
 from models import BuyerDelivery, MasterDocument
 from schemas import IssueRequest, delivery_out
@@ -18,9 +19,14 @@ router = APIRouter(prefix="/api/deliveries", tags=["deliveries"])
 
 
 @router.post("/issue", status_code=201)
-def issue(body: IssueRequest, request: Request, db: Session = Depends(get_db)):
+def issue(
+    body: IssueRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+    user_id: str = Depends(current_user_id),
+):
     doc = db.get(MasterDocument, body.document_id)
-    if not doc:
+    if not doc or doc.user_id != user_id:
         raise HTTPException(404, "Master document not found.")
     try:
         delivery = issue_delivery(db, doc, name=body.name, email=body.email, phone=body.phone, payment_id="MANUAL")
@@ -38,8 +44,14 @@ def list_deliveries(
     status: Optional[str] = Query(None),
     document_id: Optional[str] = Query(None),
     db: Session = Depends(get_db),
+    user_id: str = Depends(current_user_id),
 ):
-    stmt = select(BuyerDelivery).options(joinedload(BuyerDelivery.document)).order_by(BuyerDelivery.created_at.desc())
+    stmt = (
+        select(BuyerDelivery)
+        .options(joinedload(BuyerDelivery.document))
+        .where(BuyerDelivery.user_id == user_id)
+        .order_by(BuyerDelivery.created_at.desc())
+    )
     if status and status.upper() in ("ACTIVE", "REVOKED"):
         stmt = stmt.where(BuyerDelivery.status == status.upper())
     if document_id:
@@ -60,6 +72,7 @@ def list_deliveries(
     return [delivery_out(d, request) for d in rows]
 
 
+# NOTE: intentionally PUBLIC (no Clerk) - buyers open this link from WhatsApp / e-mail.
 @router.get("/{delivery_id}/download")
 def download(delivery_id: int, db: Session = Depends(get_db)):
     delivery = db.get(BuyerDelivery, delivery_id)
@@ -75,9 +88,15 @@ def download(delivery_id: int, db: Session = Depends(get_db)):
 
 
 @router.post("/{delivery_id}/revoke")
-def revoke(delivery_id: int, request: Request, background: BackgroundTasks, db: Session = Depends(get_db)):
+def revoke(
+    delivery_id: int,
+    request: Request,
+    background: BackgroundTasks,
+    db: Session = Depends(get_db),
+    user_id: str = Depends(current_user_id),
+):
     delivery = db.get(BuyerDelivery, delivery_id)
-    if not delivery:
+    if not delivery or delivery.user_id != user_id:
         raise HTTPException(404, "Delivery not found.")
     already = delivery.status == "REVOKED"
     delivery.status = "REVOKED"
