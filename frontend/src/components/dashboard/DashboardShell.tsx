@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { UserButton } from "@clerk/nextjs";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { API_URL, api } from "../../lib/api";
 import { ToastProvider } from "../ui/Toast";
@@ -103,6 +104,10 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
               })}
             </nav>
             <div className="space-y-3 border-t border-line p-4">
+              <div className="flex items-center gap-3 rounded-lg bg-panel2 px-3 py-2">
+                <UserButton />
+                <span className="text-xs text-muted">Account</span>
+              </div>
               <div className="flex items-center justify-between rounded-lg bg-panel2 px-3 py-2 text-xs">
                 <span className="flex items-center gap-2 text-muted">
                   <span
@@ -128,9 +133,12 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
               <Link href="/" className="flex items-center gap-2 font-semibold">
                 <Fingerprint className="h-5 w-5 text-accent" /> TraceMark
               </Link>
-              <button onClick={toggleTheme} className="text-muted" aria-label="Toggle theme">
-                {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              </button>
+              <div className="flex items-center gap-3">
+                <button onClick={toggleTheme} className="text-muted" aria-label="Toggle theme">
+                  {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                </button>
+                <UserButton />
+              </div>
             </div>
             <nav className="flex gap-1 overflow-x-auto px-3 pb-2">
               {NAV.map(({ href, label, icon: Icon }) => (
