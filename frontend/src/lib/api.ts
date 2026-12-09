@@ -92,10 +92,42 @@ export interface SimulateResult {
   delivery: Delivery | null;
 }
 
+/* ---------- Clerk token plumbing ---------- */
+
+type TokenGetter = () => Promise<string | null>;
+let tokenGetter: TokenGetter | null = null;
+
+/** Registered by <AuthTokenBridge/> inside the dashboard. */
+export function setAuthTokenGetter(fn: TokenGetter) {
+  tokenGetter = fn;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Waits (up to ~5 s) for Clerk to finish loading, then returns a fresh session JWT. */
+async function getAuthToken(): Promise<string | null> {
+  for (let i = 0; i < 50; i++) {
+    if (tokenGetter) {
+      try {
+        const token = await tokenGetter();
+        if (token) return token;
+      } catch {
+        /* retry */
+      }
+    }
+    await sleep(100);
+  }
+  return null;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const headers = new Headers(init?.headers);
+  const token = await getAuthToken();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}`, { cache: "no-store", ...init });
+    res = await fetch(`${API_URL}${path}`, { cache: "no-store", ...init, headers });
   } catch {
     throw new ApiError(`Cannot reach the TraceMark API at ${API_URL}. Is the backend running?`, 0);
   }
