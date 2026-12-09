@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
+import { SignInButton, UserButton, useAuth } from "@clerk/nextjs";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { API_URL, api } from "../../lib/api";
 import { ToastProvider } from "../ui/Toast";
@@ -39,6 +39,7 @@ const NAV = [
 
 export default function DashboardShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const { isSignedIn } = useAuth();
   const [theme, setTheme] = useState<Theme>("dark");
   const [backend, setBackend] = useState<Backend>("checking");
 
@@ -105,19 +106,18 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
             </nav>
             <div className="space-y-3 border-t border-line p-4">
               <div className="flex items-center justify-between rounded-lg bg-panel2 px-3 py-2">
-                <SignedIn>
+                {isSignedIn ? (
                   <div className="flex items-center gap-3">
                     <UserButton />
                     <span className="text-xs text-muted">Account</span>
                   </div>
-                </SignedIn>
-                <SignedOut>
+                ) : (
                   <SignInButton mode="modal">
                     <button className="w-full rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90">
                       Sign in
                     </button>
                   </SignInButton>
-                </SignedOut>
+                )}
               </div>
               <div className="flex items-center justify-between rounded-lg bg-panel2 px-3 py-2 text-xs">
                 <span className="flex items-center gap-2 text-muted">
@@ -148,16 +148,15 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                 <button onClick={toggleTheme} className="text-muted" aria-label="Toggle theme">
                   {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
                 </button>
-                <SignedIn>
+                {isSignedIn ? (
                   <UserButton />
-                </SignedIn>
-                <SignedOut>
+                ) : (
                   <SignInButton mode="modal">
                     <button className="rounded-lg bg-accent px-2.5 py-1 text-xs font-semibold text-white">
                       Sign in
                     </button>
                   </SignInButton>
-                </SignedOut>
+                )}
               </div>
             </div>
             <nav className="flex gap-1 overflow-x-auto px-3 pb-2">
