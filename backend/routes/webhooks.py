@@ -12,6 +12,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from auth import current_user_id
 from config import settings
 from database import get_db
 from models import BuyerDelivery, MasterDocument, WebhookEvent
@@ -72,6 +73,7 @@ def process_payment_event(db: Session, request: Request, event: dict[str, Any], 
     phone = str(entity.get("contact") or notes.get("phone") or "unknown").strip()
 
     try:
+        # issue_delivery stamps the delivery with doc.user_id, so it lands in the owner's ledger.
         delivery = issue_delivery(db, doc, name=name, email=email, phone=phone, payment_id=payment_id)
     except (DeliveryError, Exception) as exc:  # noqa: BLE001
         db.add(WebhookEvent(event_id=event_id, event_type=event_type, payment_id=payment_id, status="failed", detail=str(exc)[:500]))
@@ -98,8 +100,9 @@ def _queue_notification(background: BackgroundTasks, request: Request, delivery:
     )
 
 
+# Dashboard endpoint -> requires Clerk login.
 @router.get("/config")
-def webhook_config(request: Request):
+def webhook_config(request: Request, user_id: str = Depends(current_user_id)):
     from schemas import public_base
 
     return {
@@ -112,6 +115,7 @@ def webhook_config(request: Request):
     }
 
 
+# PUBLIC: called by Razorpay, authenticated by its HMAC signature (NOT Clerk).
 @router.post("/razorpay")
 async def razorpay_webhook(
     request: Request,
@@ -139,21 +143,34 @@ async def razorpay_webhook(
     return response
 
 
+# Dashboard endpoint -> requires Clerk login, scoped to the caller's own masters.
 @router.post("/razorpay/simulate")
 def simulate_razorpay(
     body: SimulateRequest,
     request: Request,
     background: BackgroundTasks,
     db: Session = Depends(get_db),
+    user_id: str = Depends(current_user_id),
 ):
     """Builds a realistic payment.captured payload, signs it, verifies it and processes it end to end."""
     if not settings.ALLOW_SIMULATION:
         raise HTTPException(403, "Simulation is disabled (ALLOW_SIMULATION=false).")
+
+    # Only ever simulate against a master the caller owns.
+    if body.document_id:
+        doc = db.get(MasterDocument, body.document_id)
+        if not doc or doc.user_id != user_id:
+            raise HTTPException(404, "Master document not found.")
+    else:
+        doc = db.scalars(
+            select(MasterDocument).where(MasterDocument.user_id == user_id).order_by(MasterDocument.created_at.desc())
+        ).first()
+        if not doc:
+            raise HTTPException(404, "Upload a master PDF first.")
+
     secret = settings.RAZORPAY_WEBHOOK_SECRET or DEV_SECRET
     payment_id = f"pay_SIM{uuid.uuid4().hex[:14]}"
-    notes: dict[str, Any] = {"name": body.name}
-    if body.document_id:
-        notes["document_id"] = body.document_id
+    notes: dict[str, Any] = {"name": body.name, "document_id": doc.id}
     event = {
         "entity": "event",
         "account_id": "acc_simulated",
