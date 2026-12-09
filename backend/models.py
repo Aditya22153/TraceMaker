@@ -4,6 +4,8 @@ master_documents  - uploaded master PDFs (bytes stored in Postgres) + baseline w
 buyers_deliveries - one row per fingerprinted copy (its integer id IS the forensic payload)
 leak_scans        - audit log of every leak scan
 webhook_events    - Razorpay webhook log (idempotency + debugging)
+
+user_id columns hold the Clerk user id of the owning creator (NULL = legacy/unowned row).
 """
 from __future__ import annotations
 
@@ -33,6 +35,7 @@ class MasterDocument(Base):
     __tablename__ = "master_documents"
 
     id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    user_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, index=True)
     title: Mapped[str] = mapped_column(String(255))
     original_filename: Mapped[str] = mapped_column(String(255))
     # Legacy column, no longer used (kept so the existing Neon table keeps working).
@@ -50,6 +53,7 @@ class BuyerDelivery(Base):
     __tablename__ = "buyers_deliveries"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, index=True)
     document_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("master_documents.id"), index=True)
     buyer_name: Mapped[str] = mapped_column(String(255))
     buyer_email: Mapped[str] = mapped_column(String(255), index=True)
@@ -67,6 +71,7 @@ class LeakScan(Base):
     __tablename__ = "leak_scans"
 
     id: Mapped[str] = mapped_column(Uuid(as_uuid=False), primary_key=True, default=_uuid)
+    user_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, index=True)
     document_id: Mapped[str] = mapped_column(Uuid(as_uuid=False), ForeignKey("master_documents.id"), index=True)
     matched_delivery_id: Mapped[Optional[int]] = mapped_column(
         Integer, ForeignKey("buyers_deliveries.id"), nullable=True
