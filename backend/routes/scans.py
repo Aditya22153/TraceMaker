@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Uplo
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
+from auth import current_user_id
 from config import settings
 from database import get_db
 from forensics.decoder import decode_pdf
@@ -25,16 +26,23 @@ async def trace_leak(
     file: UploadFile = File(...),
     document_id: Optional[str] = Form(None),
     db: Session = Depends(get_db),
+    user_id: str = Depends(current_user_id),
 ):
     data = await read_pdf_upload(file)
 
     if document_id and document_id != "auto":
         doc = db.get(MasterDocument, document_id)
-        if not doc:
+        if not doc or doc.user_id != user_id:
             raise HTTPException(404, "Master document not found.")
         candidates = [doc]
     else:
-        candidates = list(db.scalars(select(MasterDocument).order_by(MasterDocument.created_at.desc())).all())
+        candidates = list(
+            db.scalars(
+                select(MasterDocument)
+                .where(MasterDocument.user_id == user_id)
+                .order_by(MasterDocument.created_at.desc())
+            ).all()
+        )
     if not candidates:
         raise HTTPException(404, "Upload a master PDF first - there is nothing to compare against.")
 
@@ -76,6 +84,7 @@ async def trace_leak(
         buyer, method, confidence = None, None, res["confidence"]
 
     scan = LeakScan(
+        user_id=user_id,
         document_id=doc.id,
         matched_delivery_id=buyer.id if buyer else None,
         confidence_score=float(confidence),
@@ -113,8 +122,10 @@ async def trace_leak(
 
 
 @router.get("")
-def scan_history(db: Session = Depends(get_db)):
-    rows = db.scalars(select(LeakScan).order_by(LeakScan.scanned_at.desc()).limit(50)).all()
+def scan_history(db: Session = Depends(get_db), user_id: str = Depends(current_user_id)):
+    rows = db.scalars(
+        select(LeakScan).where(LeakScan.user_id == user_id).order_by(LeakScan.scanned_at.desc()).limit(50)
+    ).all()
     return [
         {
             "id": s.id,
