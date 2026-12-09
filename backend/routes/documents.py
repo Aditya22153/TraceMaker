@@ -6,10 +6,11 @@ import re
 import uuid
 from typing import Optional
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from auth import current_user_id
 from config import settings
 from database import get_db
 from forensics.encoder import analyze_master
@@ -36,6 +37,7 @@ async def upload_master(
     title: Optional[str] = Form(None),
     deterrence_text: Optional[str] = Form(None),
     db: Session = Depends(get_db),
+    user_id: str = Depends(current_user_id),
 ):
     data = await read_pdf_upload(file)
     try:
@@ -62,6 +64,7 @@ async def upload_master(
     clean_title = (title or "").strip() or re.sub(r"\.pdf$", "", raw_name, flags=re.I)
     doc = MasterDocument(
         id=str(uuid.uuid4()),
+        user_id=user_id,
         title=clean_title[:255],
         original_filename=raw_name[:255],
         file_path="",
@@ -75,15 +78,21 @@ async def upload_master(
 
 
 @router.get("")
-def list_documents(db: Session = Depends(get_db)):
-    docs = db.scalars(select(MasterDocument).order_by(MasterDocument.created_at.desc())).all()  # file_data is deferred
+def list_documents(db: Session = Depends(get_db), user_id: str = Depends(current_user_id)):
+    docs = db.scalars(
+        select(MasterDocument).where(MasterDocument.user_id == user_id).order_by(MasterDocument.created_at.desc())
+    ).all()  # file_data is deferred
     deliveries = dict(
-        db.execute(select(BuyerDelivery.document_id, func.count(BuyerDelivery.id)).group_by(BuyerDelivery.document_id)).all()
+        db.execute(
+            select(BuyerDelivery.document_id, func.count(BuyerDelivery.id))
+            .where(BuyerDelivery.user_id == user_id)
+            .group_by(BuyerDelivery.document_id)
+        ).all()
     )
     leaks = dict(
         db.execute(
             select(LeakScan.document_id, func.count(LeakScan.id))
-            .where(LeakScan.matched_delivery_id.is_not(None))
+            .where(LeakScan.user_id == user_id, LeakScan.matched_delivery_id.is_not(None))
             .group_by(LeakScan.document_id)
         ).all()
     )
