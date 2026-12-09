@@ -40,6 +40,7 @@ def issue_delivery(
         )
 
     delivery = BuyerDelivery(
+        user_id=doc.user_id,  # the delivery belongs to whoever owns the master
         document_id=doc.id,
         buyer_name=name,
         buyer_email=email,
