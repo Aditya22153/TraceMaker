@@ -11,6 +11,8 @@ import {
   Webhook,
 } from "lucide-react";
 import Link from "next/link";
+import { SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 import { ScrollParticles, ScrollSection } from "../components/particles/ParticleViews";
 
 const SECTIONS: ScrollSection[] = [
@@ -25,7 +27,9 @@ const SECTIONS: ScrollSection[] = [
 
 const sectionCls = "relative z-10 flex min-h-[125vh] items-center px-6 sm:px-12 lg:px-20";
 
-export default function Landing() {
+export default async function Landing() {
+  const { userId } = await auth();
+
   return (
     <div data-theme="dark" className="relative min-h-screen overflow-x-clip bg-[#07080c] text-slate-100">
       <ScrollParticles sections={SECTIONS} />
@@ -46,12 +50,32 @@ export default function Landing() {
             <a href="#scanner" className="hover:text-white">Leak scanner</a>
             <a href="#revoke" className="hover:text-white">Revocation</a>
           </nav>
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-sm font-medium text-slate-900 transition hover:bg-slate-200"
-          >
-            Open dashboard <ArrowRight className="h-4 w-4" />
-          </Link>
+          <div className="flex items-center gap-3">
+            {userId ? (
+              <>
+                <Link
+                  href="/dashboard"
+                  className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-sm font-medium text-slate-900 transition hover:bg-slate-200"
+                >
+                  Open dashboard <ArrowRight className="h-4 w-4" />
+                </Link>
+                <UserButton />
+              </>
+            ) : (
+              <>
+                <SignInButton mode="modal" forceRedirectUrl="/dashboard">
+                  <button className="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 transition hover:text-white">
+                    Sign in
+                  </button>
+                </SignInButton>
+                <SignUpButton mode="modal" forceRedirectUrl="/dashboard">
+                  <button className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-sm font-medium text-slate-900 transition hover:bg-slate-200">
+                    Sign up <ArrowRight className="h-4 w-4" />
+                  </button>
+                </SignUpButton>
+              </>
+            )}
+          </div>
         </div>
       </header>
 
