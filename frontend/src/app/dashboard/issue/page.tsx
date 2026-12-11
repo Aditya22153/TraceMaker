@@ -1,14 +1,42 @@
 "use client";
 
-import { CheckCircle2, Copy, Download, Loader2, Mail, MessageCircle, PlayCircle, ShieldCheck, Webhook } from "lucide-react";
+import { useAuth } from "@clerk/nextjs";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Copy,
+  Download,
+  KeyRound,
+  Loader2,
+  Mail,
+  MessageCircle,
+  PlayCircle,
+  Plus,
+  ShieldCheck,
+  Terminal,
+  Trash2,
+  Webhook,
+} from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { FormEvent, Suspense, useEffect, useState } from "react";
+import { FormEvent, Suspense, useCallback, useEffect, useState } from "react";
 import DiagramHero from "../../../components/dashboard/DiagramHero";
 import { btnGhost, btnPrimary, card, input, label } from "../../../components/ui/styles";
 import { useToast } from "../../../components/ui/Toast";
 import { api, API_URL, Delivery, SimulateResult, triggerDownload, WebhookConfig } from "../../../lib/api";
 import { copyText, formatDateTime } from "../../../lib/format";
 import { useDocuments } from "../../../lib/hooks";
+
+interface ApiKeyItem {
+  id: string;
+  name: string;
+  key_prefix: string;
+  created_at: string;
+  last_used_at: string | null;
+}
+
+interface CreatedApiKey extends ApiKeyItem {
+  raw_key: string;
+}
 
 export default function IssuePage() {
   return (
@@ -21,6 +49,7 @@ export default function IssuePage() {
 function IssueInner() {
   const toast = useToast();
   const params = useSearchParams();
+  const { getToken, isSignedIn } = useAuth();
   const { docs, loading, reload } = useDocuments();
   const [docId, setDocId] = useState("");
   const [name, setName] = useState("");
@@ -32,6 +61,14 @@ function IssueInner() {
   const [simBusy, setSimBusy] = useState(false);
   const [sim, setSim] = useState<SimulateResult | null>(null);
 
+  // Developer API Keys state
+  const [keyLabel, setKeyLabel] = useState("");
+  const [keys, setKeys] = useState<ApiKeyItem[]>([]);
+  const [keysLoading, setKeysLoading] = useState(true);
+  const [creatingKey, setCreatingKey] = useState(false);
+  const [revokingId, setRevokingId] = useState<string | null>(null);
+  const [newlyCreatedKey, setNewlyCreatedKey] = useState<CreatedApiKey | null>(null);
+
   useEffect(() => {
     api.webhookConfig().then(setConfig).catch(() => setConfig(null));
   }, []);
@@ -41,6 +78,31 @@ function IssueInner() {
     const wanted = params.get("doc");
     setDocId((cur) => cur || (wanted && docs.some((d) => d.id === wanted) ? wanted : docs[0].id));
   }, [docs, params]);
+
+  const loadKeys = useCallback(async () => {
+    if (!isSignedIn) {
+      setKeysLoading(false);
+      return;
+    }
+    setKeysLoading(true);
+    try {
+      const token = await getToken();
+      const res = await fetch(`${API_URL}/api/keys`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) throw new Error("Failed to load API keys.");
+      const data = await res.json();
+      setKeys(Array.isArray(data) ? data : data.keys ?? []);
+    } catch {
+      setKeys([]);
+    } finally {
+      setKeysLoading(false);
+    }
+  }, [getToken, isSignedIn]);
+
+  useEffect(() => {
+    loadKeys();
+  }, [loadKeys]);
 
   const webhookUrl = config?.webhook_url ?? `${API_URL}/api/webhooks/razorpay`;
   const selected = docs.find((d) => d.id === docId);
@@ -82,11 +144,73 @@ function IssueInner() {
     }
   };
 
+  const createApiKey = async (e: FormEvent) => {
+    e.preventDefault();
+    setCreatingKey(true);
+    try {
+      const token = await getToken();
+      const res = await fetch(`${API_URL}/api/keys`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ name: keyLabel.trim() || "Default Key" }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.detail || "Could not create API key.");
+      setNewlyCreatedKey(data);
+      setKeyLabel("");
+      toast.success("API key created. Copy it now — it won't be shown again.");
+      await loadKeys();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not create API key.");
+    } finally {
+      setCreatingKey(false);
+    }
+  };
+
+  const revokeApiKey = async (id: string) => {
+    setRevokingId(id);
+    try {
+      const token = await getToken();
+      const res = await fetch(`${API_URL}/api/keys/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data?.detail || "Could not revoke API key.");
+      }
+      if (newlyCreatedKey?.id === id) setNewlyCreatedKey(null);
+      toast.success("API key revoked.");
+      await loadKeys();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not revoke API key.");
+    } finally {
+      setRevokingId(null);
+    }
+  };
+
   const copy = async (text: string, what: string) => {
     (await copyText(text)) ? toast.success(`${what} copied.`) : toast.error("Clipboard unavailable.");
   };
 
   const noteSnippet = JSON.stringify({ notes: { name: "Buyer name", document_id: docId || "<MASTER_DOCUMENT_ID>" } }, null, 2);
+
+  const curlSnippet = `curl -X POST "${API_URL}/api/v1/issue" \\
+  -H "Authorization: Bearer ${newlyCreatedKey?.raw_key ?? "tm_live_your_api_key_here"}" \\
+  -H "Content-Type: application/json" \\
+  -d '${JSON.stringify(
+    {
+      document_id: docId || "<MASTER_DOCUMENT_ID>",
+      buyer_name: "Asha Verma",
+      buyer_phone: "+919811122233",
+      buyer_email: "asha@example.com",
+    },
+    null,
+    2
+  )}'`;
 
   return (
     <>
@@ -235,6 +359,134 @@ function IssueInner() {
           </div>
         </section>
       </div>
+
+      {/* ---------------------------------------------------------- developer api keys */}
+      <section className={`${card} mt-5 p-6`}>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 className="flex items-center gap-2 text-base font-semibold">
+              <KeyRound className="h-4 w-4 text-accent" /> Developer API Keys
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              Generate secret keys (<code className="font-mono text-xs text-fg">tm_live_…</code>) to issue fingerprinted copies programmatically from your own checkout or backend.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5 grid gap-6 lg:grid-cols-2">
+          {/* Left column: Create + Active keys */}
+          <div>
+            <form onSubmit={createApiKey} className="flex flex-col gap-2 sm:flex-row">
+              <input
+                className={`${input} flex-1`}
+                value={keyLabel}
+                onChange={(e) => setKeyLabel(e.target.value)}
+                placeholder="Key label (e.g. Production Checkout, Gumroad Bridge)"
+                maxLength={64}
+              />
+              <button type="submit" className={`${btnPrimary} shrink-0`} disabled={creatingKey || !isSignedIn}>
+                {creatingKey ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                {creatingKey ? "Creating…" : "Create API Key"}
+              </button>
+            </form>
+
+            {newlyCreatedKey && (
+              <div className="mt-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs">
+                <p className="flex items-center gap-1.5 font-medium text-amber-400">
+                  <AlertTriangle className="h-4 w-4 shrink-0" />
+                  Copy your secret key now — for security, it will never be shown again.
+                </p>
+                <div className="mt-2.5 flex gap-2">
+                  <input
+                    readOnly
+                    className={`${input} font-mono text-xs`}
+                    value={newlyCreatedKey.raw_key}
+                    onFocus={(e) => e.currentTarget.select()}
+                  />
+                  <button
+                    type="button"
+                    className={btnGhost}
+                    onClick={() => copy(newlyCreatedKey.raw_key, "API key")}
+                    aria-label="Copy new API key"
+                  >
+                    <Copy className="h-4 w-4" /> Copy
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="mt-5">
+              <div className="flex items-center justify-between">
+                <span className={label}>Active Keys ({keys.length})</span>
+              </div>
+
+              {keysLoading ? (
+                <div className="mt-2 flex items-center gap-2 rounded-xl border border-line bg-surface p-4 text-xs text-muted">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading active keys…
+                </div>
+              ) : keys.length === 0 ? (
+                <div className="mt-2 rounded-xl border border-dashed border-line p-4 text-xs text-muted">
+                  No active API keys yet. Create one above to authenticate <code className="font-mono text-fg">POST /api/v1/issue</code> requests.
+                </div>
+              ) : (
+                <div className="mt-2 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+                  {keys.map((k) => (
+                    <div key={k.id} className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
+                      <div className="min-w-0">
+                        <p className="truncate font-medium text-fg">{k.name || "Untitled Key"}</p>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted">
+                          <code className="font-mono text-fg">{k.key_prefix}…</code>
+                          <span>Created {formatDateTime(k.created_at)}</span>
+                          <span>Last used: {k.last_used_at ? formatDateTime(k.last_used_at) : "Never"}</span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => revokeApiKey(k.id)}
+                        disabled={revokingId === k.id}
+                        className={`${btnGhost} shrink-0 text-rose-400 hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300`}
+                        aria-label={`Revoke ${k.name}`}
+                      >
+                        {revokingId === k.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                        Revoke
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Right column: cURL example */}
+          <div className="flex flex-col">
+            <div className="flex items-center justify-between">
+              <span className={`${label} flex items-center gap-1.5`}>
+                <Terminal className="h-3.5 w-3.5 text-accent" /> Quickstart — Issue via API
+              </span>
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 text-xs text-muted hover:text-fg"
+                onClick={() => copy(curlSnippet, "cURL example")}
+              >
+                <Copy className="h-3.5 w-3.5" /> Copy cURL
+              </button>
+            </div>
+            <div className="relative mt-1 flex-1">
+              <pre className="h-full overflow-x-auto rounded-xl border border-line bg-surface p-4 pr-10 font-mono text-[11px] leading-relaxed text-muted">
+                {curlSnippet}
+              </pre>
+              <button
+                type="button"
+                className="absolute right-2.5 top-2.5 text-muted hover:text-fg"
+                onClick={() => copy(curlSnippet, "cURL example")}
+                aria-label="Copy cURL example"
+              >
+                <Copy className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
     </>
   );
 }
