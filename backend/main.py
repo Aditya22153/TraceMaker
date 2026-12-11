@@ -12,15 +12,16 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, EmailStr
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
-from config import settings
-from database import DATABASE_URL, get_db, init_db  # TODO: verify get_db import name
+from auth import current_user_id
+from database import DATABASE_URL, get_db, init_db
 from forensics.layout import InvalidPdfError
+from models import MasterDocument
 from routes import deliveries, documents, scans, webhooks
-
-# TODO: replace with your actual Clerk auth dependency and PDF watermarking function
-from auth import get_current_user_id  # e.g., returns str (Clerk user_id)
-from services.watermark import watermark_and_issue_pdf  # e.g., your existing watermarking helper
+from schemas import delivery_out
+from services.deliveries import DeliveryError, issue_delivery
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("tracemark")
@@ -93,7 +94,7 @@ class IssueDocumentRequest(BaseModel):
 
 def verify_live_api_key(
     authorization: Optional[str] = Header(None),
-    db=Depends(get_db),
+    db: Session = Depends(get_db),
 ) -> dict:
     """Validates `Authorization: Bearer tm_live_...` and updates `last_used_at`."""
     if not authorization or not authorization.startswith("Bearer "):
@@ -110,38 +111,36 @@ def verify_live_api_key(
         )
 
     key_hash = _hash_api_key(raw_key)
+    row = db.execute(
+        text(
+            """
+            SELECT id, user_id
+            FROM api_keys
+            WHERE key_hash = :key_hash AND revoked = FALSE
+            """
+        ),
+        {"key_hash": key_hash},
+    ).mappings().first()
 
-    # NOTE: Adjust placeholder syntax (%s for psycopg2/MySQL, ? for sqlite3, or text() for SQLAlchemy)
-    cursor = db.cursor()
-    cursor.execute(
-        """
-        SELECT id, user_id
-        FROM api_keys
-        WHERE key_hash = %s AND revoked = FALSE
-        """,
-        (key_hash,),
-    )
-    row = cursor.fetchone()
     if not row:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or revoked API key.",
         )
 
-    key_id = row["id"] if isinstance(row, dict) else row[0]
-    user_id = row["user_id"] if isinstance(row, dict) else row[1]
-
-    cursor.execute(
-        """
-        UPDATE api_keys
-        SET last_used_at = CURRENT_TIMESTAMP
-        WHERE id = %s
-        """,
-        (key_id,),
+    db.execute(
+        text(
+            """
+            UPDATE api_keys
+            SET last_used_at = NOW()
+            WHERE id = :id
+            """
+        ),
+        {"id": row["id"]},
     )
     db.commit()
 
-    return {"key_id": key_id, "user_id": user_id}
+    return {"key_id": str(row["id"]), "user_id": row["user_id"]}
 
 
 # ---------------------------------------------------------------------------
@@ -166,91 +165,87 @@ app.include_router(scans.router)
 @app.post("/api/keys", status_code=status.HTTP_201_CREATED, tags=["api-keys"])
 def create_api_key(
     payload: CreateKeyRequest = CreateKeyRequest(),
-    user_id: str = Depends(get_current_user_id),
-    db=Depends(get_db),
+    user_id: str = Depends(current_user_id),
+    db: Session = Depends(get_db),
 ):
     raw_key = f"tm_live_{secrets.token_urlsafe(32)}"
     key_hash = _hash_api_key(raw_key)
     key_prefix = raw_key[:16]
 
-    cursor = db.cursor()
-    cursor.execute(
-        """
-        INSERT INTO api_keys (user_id, name, key_prefix, key_hash, revoked)
-        VALUES (%s, %s, %s, %s, FALSE)
-        RETURNING id, name, key_prefix, created_at
-        """,
-        (user_id, payload.name, key_prefix, key_hash),
-    )
-    row = cursor.fetchone()
+    row = db.execute(
+        text(
+            """
+            INSERT INTO api_keys (user_id, name, key_prefix, key_hash, revoked)
+            VALUES (:user_id, :name, :key_prefix, :key_hash, FALSE)
+            RETURNING id, name, key_prefix, created_at
+            """
+        ),
+        {
+            "user_id": user_id,
+            "name": (payload.name or "Default Key").strip(),
+            "key_prefix": key_prefix,
+            "key_hash": key_hash,
+        },
+    ).mappings().first()
     db.commit()
 
-    key_id = row["id"] if isinstance(row, dict) else row[0]
-    name = row["name"] if isinstance(row, dict) else row[1]
-    prefix = row["key_prefix"] if isinstance(row, dict) else row[2]
-    created_at = row["created_at"] if isinstance(row, dict) else row[3]
-
     return {
-        "id": key_id,
-        "name": name,
-        "key_prefix": prefix,
-        "created_at": created_at,
-        "raw_key": raw_key,  # Returned only once upon creation
+        "id": str(row["id"]),
+        "name": row["name"],
+        "key_prefix": row["key_prefix"],
+        "created_at": row["created_at"],
+        "raw_key": raw_key,
     }
 
 
 @app.get("/api/keys", tags=["api-keys"])
 def list_api_keys(
-    user_id: str = Depends(get_current_user_id),
-    db=Depends(get_db),
+    user_id: str = Depends(current_user_id),
+    db: Session = Depends(get_db),
 ):
-    cursor = db.cursor()
-    cursor.execute(
-        """
-        SELECT id, name, key_prefix, created_at, last_used_at
-        FROM api_keys
-        WHERE user_id = %s AND revoked = FALSE
-        ORDER BY created_at DESC
-        """,
-        (user_id,),
-    )
-    rows = cursor.fetchall()
+    rows = db.execute(
+        text(
+            """
+            SELECT id, name, key_prefix, created_at, last_used_at
+            FROM api_keys
+            WHERE user_id = :user_id AND revoked = FALSE
+            ORDER BY created_at DESC
+            """
+        ),
+        {"user_id": user_id},
+    ).mappings().all()
 
-    keys = []
-    for row in rows:
-        if isinstance(row, dict):
-            keys.append(row)
-        else:
-            keys.append(
-                {
-                    "id": row[0],
-                    "name": row[1],
-                    "key_prefix": row[2],
-                    "created_at": row[3],
-                    "last_used_at": row[4],
-                }
-            )
-    return {"keys": keys}
+    return [
+        {
+            "id": str(r["id"]),
+            "name": r["name"],
+            "key_prefix": r["key_prefix"],
+            "created_at": r["created_at"],
+            "last_used_at": r["last_used_at"],
+        }
+        for r in rows
+    ]
 
 
 @app.delete("/api/keys/{key_id}", tags=["api-keys"])
 def revoke_api_key(
     key_id: str,
-    user_id: str = Depends(get_current_user_id),
-    db=Depends(get_db),
+    user_id: str = Depends(current_user_id),
+    db: Session = Depends(get_db),
 ):
-    cursor = db.cursor()
-    cursor.execute(
-        """
-        UPDATE api_keys
-        SET revoked = TRUE
-        WHERE id = %s AND user_id = %s AND revoked = FALSE
-        """,
-        (key_id, user_id),
+    result = db.execute(
+        text(
+            """
+            UPDATE api_keys
+            SET revoked = TRUE
+            WHERE id = CAST(:id AS uuid) AND user_id = :user_id AND revoked = FALSE
+            """
+        ),
+        {"id": key_id, "user_id": user_id},
     )
     db.commit()
 
-    if cursor.rowcount == 0:
+    if result.rowcount == 0:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Active API key not found.",
@@ -266,19 +261,27 @@ def revoke_api_key(
 @app.post("/api/v1/issue", tags=["v1"])
 def issue_watermarked_document(
     payload: IssueDocumentRequest,
+    request: Request,
     auth_ctx: dict = Depends(verify_live_api_key),
-    db=Depends(get_db),
+    db: Session = Depends(get_db),
 ):
     user_id = auth_ctx["user_id"]
+    doc = db.get(MasterDocument, payload.document_id)
+    if not doc or doc.user_id != user_id:
+        raise HTTPException(status_code=404, detail="Master document not found.")
 
-    # TODO: wire directly into your existing watermarking/delivery helper and pass `db` if required
-    result = watermark_and_issue_pdf(
-        db=db,
-        user_id=user_id,
-        document_id=payload.document_id,
-        buyer_name=payload.buyer_name,
-        buyer_phone=payload.buyer_phone,
-        buyer_email=str(payload.buyer_email) if payload.buyer_email else None,
-    )
+    try:
+        delivery = issue_delivery(
+            db,
+            doc,
+            name=payload.buyer_name,
+            email=str(payload.buyer_email) if payload.buyer_email else "",
+            phone=payload.buyer_phone or "",
+            payment_id=f"API:{auth_ctx['key_id'][:8]}",
+        )
+    except DeliveryError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=f"Failed to generate fingerprinted PDF: {exc}") from exc
 
-    return result
+    return delivery_out(delivery, request, doc.title)
