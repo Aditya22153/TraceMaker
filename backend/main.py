@@ -1,5 +1,4 @@
 """TraceMark API entrypoint.   uvicorn main:app --reload --port 8000"""
-from __future__ import annotations
 
 import hashlib
 import logging
