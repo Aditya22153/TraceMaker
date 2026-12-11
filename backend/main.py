@@ -88,7 +88,7 @@ class IssueDocumentRequest(BaseModel):
     document_id: str
     buyer_name: str
     buyer_phone: Optional[str] = None
-    buyer_email: Optional[Str] = None
+    buyer_email: Optional[str] = None
 
 CreateKeyRequest.model_rebuild()
 IssueDocumentRequest.model_rebuild()
