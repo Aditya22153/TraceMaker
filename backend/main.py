@@ -91,6 +91,8 @@ class IssueDocumentRequest(BaseModel):
     buyer_phone: Optional[str] = None
     buyer_email: Optional[Str] = None
 
+CreateKeyRequest.model_rebuild()
+IssueDocumentRequest.model_rebuild()
 
 def verify_live_api_key(
     authorization: Optional[str] = Header(None),
