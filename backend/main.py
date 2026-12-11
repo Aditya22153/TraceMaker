@@ -11,7 +11,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -89,7 +89,7 @@ class IssueDocumentRequest(BaseModel):
     document_id: str
     buyer_name: str
     buyer_phone: Optional[str] = None
-    buyer_email: Optional[EmailStr] = None
+    buyer_email: Optional[Str] = None
 
 
 def verify_live_api_key(
