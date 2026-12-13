@@ -40,13 +40,13 @@ export default function HeroXRay() {
         style={{
           transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
           transition: "transform 120ms ease-out, border-color .3s, background-color .3s, box-shadow .3s",
-          borderColor: xray ? "rgba(129,140,248,.45)" : "rgba(255,255,255,.06)",
-          backgroundColor: xray ? "rgba(13,15,21,.72)" : "rgba(13,15,21,.12)",
+          borderColor: xray ? "rgba(129,140,248,.45)" : "transparent",
+          backgroundColor: xray ? "rgba(13,15,21,.72)" : "transparent",
           boxShadow: xray ? "0 0 60px -20px rgba(124,131,255,.55)" : "none",
         }}
       >
         {/* cursor spotlight */}
-        {pointer && (
+        {pointer && xray && (
           <div
             className="pointer-events-none absolute inset-0 rounded-2xl"
             style={{
