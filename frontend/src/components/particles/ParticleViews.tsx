@@ -18,7 +18,7 @@ export interface ScrollSection {
 /**
  * Fixed full-screen particle layer for the landing page. The section nearest to the viewport centre decides
  * which diagram the particles form; as you scroll away from it they disperse into a free cloud and then
- * regroup into the next section's diagram.
+ * regroup into the next section's diagram. The whole layer drifts slightly with the cursor (parallax).
  */
 export function ScrollParticles({ sections }: { sections: ScrollSection[] }) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -69,10 +69,36 @@ export function ScrollParticles({ sections }: { sections: ScrollSection[] }) {
       else engine.setOffset(sec.side === "right" ? 0.21 : -0.21, 0);
     };
 
-    return () => engine.dispose();
+    // cursor parallax (skipped for reduced-motion and touch layouts)
+    let tx = 0;
+    let ty = 0;
+    let cx = 0;
+    let cy = 0;
+    let raf = 0;
+    const onMove = (e: PointerEvent) => {
+      tx = (e.clientX / window.innerWidth - 0.5) * 24;
+      ty = (e.clientY / window.innerHeight - 0.5) * 16;
+    };
+    const tick = () => {
+      cx += (tx - cx) * 0.06;
+      cy += (ty - cy) * 0.06;
+      host.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      raf = requestAnimationFrame(tick);
+    };
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduce && !mobile) {
+      window.addEventListener("pointermove", onMove, { passive: true });
+      raf = requestAnimationFrame(tick);
+    }
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onMove);
+      engine.dispose();
+    };
   }, [sections]);
 
-  return <div ref={hostRef} aria-hidden className="pointer-events-none fixed inset-0 z-0" />;
+  return <div ref={hostRef} aria-hidden className="pointer-events-none fixed -inset-6 z-0" />;
 }
 
 /**
