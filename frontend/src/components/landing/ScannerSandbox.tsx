@@ -47,13 +47,13 @@ export default function ScannerSandbox() {
   return (
     <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-white/10 bg-[#0d0f15]/90 backdrop-blur">
       <div className="flex items-center justify-between border-b border-white/10 px-5 py-3">
-        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-300">Try the leak scanner</span>
+        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-300">Try Sample Check</span>
         <span className="rounded-full border border-white/10 px-2.5 py-0.5 text-[11px] text-slate-300">Demo data · no upload</span>
       </div>
 
       {phase === "idle" && (
         <div className="p-5">
-          <p className="text-sm text-slate-300">Pick a sample leaked file. No sign-in needed.</p>
+          <p className="text-sm text-slate-300">Pick a sample file to check. No sign-in needed.</p>
           <ul className="mt-4 space-y-2.5">
             {SAMPLES.map((s) => (
               <li key={s.id}>
@@ -69,7 +69,7 @@ export default function ScannerSandbox() {
                     <span className="block truncate font-mono text-sm text-slate-100">{s.file}</span>
                     <span className="block text-xs text-slate-400">{s.detail}</span>
                   </span>
-                  <span className="text-xs font-medium text-indigo-300 group-hover:text-indigo-200">Scan →</span>
+                  <span className="text-xs font-medium text-indigo-300 group-hover:text-indigo-200">Check →</span>
                 </button>
               </li>
             ))}
@@ -84,7 +84,7 @@ export default function ScannerSandbox() {
             style={{ animation: "tm-scan 1.4s ease-in-out infinite alternate" }}
           />
           <Loader2 className="relative h-9 w-9 animate-spin text-amber-400" />
-          <p className="relative mt-4 font-semibold text-slate-100">Scanning {sample.file}</p>
+          <p className="relative mt-4 font-semibold text-slate-100">Checking {sample.file}</p>
           <p className="relative mt-1 h-5 font-mono text-sm text-amber-400" aria-live="polite">
             {SCAN_STEPS[step]}
           </p>
@@ -97,7 +97,7 @@ export default function ScannerSandbox() {
             <>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-red-400">
-                  <ShieldAlert className="h-4 w-4" /> Forensic match
+                  <ShieldAlert className="h-4 w-4" /> Sample match
                 </span>
                 <span className="rounded-full bg-emerald-500 px-3 py-1 text-xs font-bold tabular-nums text-white">
                   {res.confidence.toFixed(1)}% Match
@@ -119,7 +119,7 @@ export default function ScannerSandbox() {
                   </div>
                 ))}
               </dl>
-              <div className="mt-4 grid grid-cols-16 gap-1" style={{ gridTemplateColumns: "repeat(16, minmax(0, 1fr))" }}>
+              <div className="mt-4 gap-1" style={{ display: "grid", gridTemplateColumns: "repeat(16, minmax(0, 1fr))" }}>
                 {hexToBits(res.buyer.fingerprint).map((b, i) => (
                   <span
                     key={i}
