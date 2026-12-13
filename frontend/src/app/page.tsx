@@ -51,7 +51,7 @@ export default async function Landing() {
             <a href="#fingerprint" className="hover:text-white">How it works</a>
             <a href="#issue" className="hover:text-white">Automation</a>
             <a href="#scanner" className="hover:text-white">Leak scanner</a>
-            <a href="#sandbox" className="hover:text-white">Try it</a>
+            <a href="#sandbox" className="hover:text-white">Sample check</a>
             <a href="#revoke" className="hover:text-white">Revocation</a>
           </nav>
           <div className="flex items-center gap-3">
@@ -115,7 +115,7 @@ export default async function Landing() {
             ].map(([v, k]) => (
               <div key={k}>
                 <dt className="text-2xl font-semibold tabular-nums">{v}</dt>
-                <dd className="mt-0.5 text-sm text-slate-300">{k}</dd>
+                <dd className="mt-1 text-sm font-medium text-slate-200">{k}</dd>
               </div>
             ))}
           </dl>
@@ -171,9 +171,12 @@ export default async function Landing() {
         </div>
       </section>
 
-      {/* 4b — sandbox */}
+      {/* 4b — sample check */}
       <section id="sandbox" className="relative z-10 flex min-h-screen items-center justify-end px-6 sm:px-12 lg:px-20">
-        <ScannerSandbox />
+        <div className="flex w-full max-w-2xl flex-col gap-5">
+          <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">Try it. No account needed.</h2>
+          <ScannerSandbox />
+        </div>
       </section>
 
       {/* 5 — match */}
