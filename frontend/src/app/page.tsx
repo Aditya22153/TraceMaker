@@ -16,6 +16,7 @@ import { auth } from "@clerk/nextjs/server";
 import { ScrollParticles, ScrollSection } from "../components/particles/ParticleViews";
 import HeroXRay from "../components/landing/HeroXRay";
 import ScannerSandbox from "../components/landing/ScannerSandbox";
+import WordmarkHeading from "../components/WordmarkHeading";
 
 const SECTIONS: ScrollSection[] = [
   { id: "hero", shape: "document", side: "right" },
@@ -90,11 +91,11 @@ export default async function Landing() {
           <span className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-400/10 px-3 py-1 text-xs font-medium text-indigo-200">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Invisible forensic fingerprinting for PDFs
           </span>
-          <h1 className="mt-6 text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
-            Every leaked PDF
-            <br />
-            <span className="bg-gradient-to-r from-indigo-300 via-sky-300 to-emerald-300 bg-clip-text text-transparent">carries a name.</span>
-          </h1>
+          <WordmarkHeading
+          as="h1"
+          className="mt-6 text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl"
+          lines={["Every leaked PDF", "carries a name."]}
+          />
           <p className="mt-6 text-lg leading-relaxed text-slate-400">
             Upload your master once. Every buyer gets a unique copy with a fingerprint woven into the page layout — invisible to the eye, impossible to crop out.
             When it shows up on Telegram, drop it in and see exactly who shared it.
