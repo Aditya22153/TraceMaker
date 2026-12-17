@@ -34,7 +34,7 @@ export function ScrollParticles({ sections }: { sections: ScrollSection[] }) {
         count: mobile ? 5000 : 14000,
         shape: sections[0].shape,
         fov: 50,
-        pointSize: mobile ? 0.024 : 0.019,
+        pointSize: mobile ? 0.032 : 0.028,
         opacity: mobile ? 0.55 : 0.92,
         scale: 1.45,
       });
@@ -142,7 +142,7 @@ export function DiagramParticles({
         count: window.innerWidth < 768 ? 4500 : 9000,
         shape: shapeRef.current,
         fov: 40,
-        pointSize: 0.021,
+        pointSize: 0.03,
         opacity: light ? 0.95 : 0.9,
         additive: !light,
         darken: light ? 0.6 : 1,
