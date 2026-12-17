@@ -18,6 +18,7 @@ import HeroXRay from "../components/landing/HeroXRay";
 import ScannerSandbox from "../components/landing/ScannerSandbox";
 import WordmarkHeading from "../components/WordmarkHeading";
 import ArrowRevealButton from "../components/ArrowRevealButton";
+import VaporizeScrollText from "../components/VaporizeScrollText";
 
 const SECTIONS: ScrollSection[] = [
   { id: "hero", shape: "document", side: "right" },
@@ -106,18 +107,27 @@ export default async function Landing() {
       <section id="hero" className={`${sectionCls} min-h-screen`}>
         <HeroXRay />
         <div className="max-w-xl pt-10">
-          <span className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-400/10 px-3 py-1 text-xs font-medium text-indigo-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Invisible forensic fingerprinting for PDFs
-          </span>
-          <WordmarkHeading
-          as="h1"
-          className="mt-6 text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl"
-          lines={["Every leaked PDF", "carries a name."]}
-          />
-          <p className="mt-6 text-lg leading-relaxed text-slate-400">
-            Upload your master once. Every buyer gets a unique copy with a fingerprint woven into the page layout — invisible to the eye, impossible to crop out.
-            When it shows up on Telegram, drop it in and see exactly who shared it.
-          </p>
+         <VaporizeScrollText>
+            <span className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-400/10 px-3 py-1 text-xs font-medium text-indigo-200">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Invisible forensic fingerprinting for PDFs
+            </span>
+          </VaporizeScrollText>
+
+          <VaporizeScrollText spread={18}>
+            <WordmarkHeading
+              as="h1"
+              className="mt-6 text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl"
+              lines={["Every leaked PDF", "carries a name."]}
+            />
+          </VaporizeScrollText>
+
+          <VaporizeScrollText>
+            <p className="mt-6 text-lg leading-relaxed text-slate-400">
+              Upload your master once. Every buyer gets a unique copy with a fingerprint woven into the page layout – invisible to the eye, impossible to crop out.
+              When it shows up on Telegram, drop it in and see exactly who shared it.
+            </p>
+          </VaporizeScrollText>
+
           <div className="mt-8 flex flex-wrap gap-3">
             <ArrowRevealButton
             label="Launch dashboard"
@@ -164,56 +174,73 @@ export default async function Landing() {
       {/* 2 — fingerprint */}
       <section id="fingerprint" className={sectionCls}>
         <div className="max-w-xl">
-          <Eyebrow>01 · The fingerprint</Eyebrow>
-          <h2 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Hidden in the geometry, not on the page.</h2>
-          <p className="mt-5 text-lg leading-relaxed text-slate-400">
-            TraceMark nudges selected word gaps by ±0.35 pt — a fraction of a hair’s width. A 24-bit buyer id plus an 8-bit CRC is repeated across every page, so even a
-            single leaked page can be decoded.
-          </p>
-          <ul className="mt-7 space-y-3">
-            <Bullet icon={Layers}>Words are redrawn in the original font, size and colour — nothing looks different.</Bullet>
-            <Bullet icon={ShieldCheck}>A tiny grey footer deters sharing, but never prints the buyer’s name, so there is nothing to crop.</Bullet>
-            <Bullet icon={Gauge}>Survives re-saves and “Print to PDF” re-exports because the decoder compares gap ratios, not raw coordinates.</Bullet>
-          </ul>
+         <VaporizeScrollText>
+            <Eyebrow>01 · The fingerprint</Eyebrow>
+            <h2 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Hidden in the geometry, not on the page.</h2>
+            <p className="mt-5 text-lg leading-relaxed text-slate-400">
+              TraceMark nudges selected word gaps by ±0.35 pt – a fraction of a hair&apos;s width. A 24-bit buyer id plus an 8-bit CRC is repeated across every page, so even a single leaked page can be decoded.
+            </p>
+          </VaporizeScrollText>
+
+          <VaporizeScrollText spread={12}>
+            <ul className="mt-7 space-y-3">
+              <Bullet icon={Layers}>Words are redrawn in the original font, size and colour – nothing looks different.</Bullet>
+              <Bullet icon={ShieldCheck}>A tiny grey footer deters sharing, but never prints the buyer&apos;s name, so there is nothing to crop.</Bullet>
+              <Bullet icon={Gauge}>Survives re-saves and “Print to PDF” re-exports because the decoder compares gap ratios, not raw coordinates.</Bullet>
+            </ul>
+          </VaporizeScrollText>
+
         </div>
       </section>
 
       {/* 3 — issue */}
       <section id="issue" className={`${sectionCls} justify-end`}>
         <div className="max-w-xl">
-          <Eyebrow>02 · Delivery</Eyebrow>
-          <h2 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">One payment in. One unique copy out.</h2>
-          <p className="mt-5 text-lg leading-relaxed text-slate-400">
-            Connect Razorpay and TraceMark generates the buyer’s personal PDF the moment a payment is captured — or issue copies by hand with a name, email and verified
-            phone number.
-          </p>
-          <ul className="mt-7 space-y-3">
-            <Bullet icon={Webhook}>Signature-verified Razorpay webhook with idempotent retries.</Bullet>
-            <Bullet icon={MessageCircle}>Download links sent over WhatsApp Cloud API or e-mail — drop in your keys and go.</Bullet>
-          </ul>
+         <VaporizeScrollText>
+            <Eyebrow>02 · Delivery</Eyebrow>
+            <h2 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">One payment in. One unique copy out.</h2>
+            <p className="mt-5 text-lg leading-relaxed text-slate-400">
+              Connect Razorpay and TraceMark generates the buyer&apos;s personal PDF the moment a payment is captured – or issue copies by hand with a name, email and verified phone number.
+            </p>
+          </VaporizeScrollText>
+
+          <VaporizeScrollText spread={12}>
+            <ul className="mt-7 space-y-3">
+              <Bullet icon={Webhook}>Signature-verified Razorpay webhook with idempotent retries.</Bullet>
+              <Bullet icon={MessageCircle}>Download links sent over WhatsApp Cloud API or e-mail – drop in your keys and go.</Bullet>
+            </ul>
+          </VaporizeScrollText>
+
         </div>
       </section>
 
       {/* 4 — scanner */}
       <section id="scanner" className={sectionCls}>
         <div className="max-w-xl">
-          <Eyebrow>03 · Leak scanner</Eyebrow>
-          <h2 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Drop the leak. Get the name.</h2>
-          <p className="mt-5 text-lg leading-relaxed text-slate-400">
-            Drag the file you found on Telegram or WhatsApp into the scanner. It aligns every line against your master, measures each shifted gap and majority-votes the
-            hidden payload.
-          </p>
-          <ul className="mt-7 space-y-3">
-            <Bullet icon={ScanSearch}>Auto-matches against all your master documents.</Bullet>
-            <Bullet icon={BadgeCheck}>CRC-validated result with a bit-by-bit confidence breakdown.</Bullet>
-          </ul>
+         <VaporizeScrollText>
+            <Eyebrow>03 · Leak scanner</Eyebrow>
+            <h2 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Drop the leak. Get the name.</h2>
+            <p className="mt-5 text-lg leading-relaxed text-slate-400">
+              Drag the file you found on Telegram or WhatsApp into the scanner. It aligns every line against your master, measures each shifted gap and majority-votes the hidden payload.
+            </p>
+          </VaporizeScrollText>
+
+          <VaporizeScrollText spread={12}>
+            <ul className="mt-7 space-y-3">
+              <Bullet icon={ScanSearch}>Auto-matches against all your master documents.</Bullet>
+              <Bullet icon={BadgeCheck}>CRC-validated result with a bit-by-bit confidence breakdown.</Bullet>
+            </ul>
+          </VaporizeScrollText>
+
         </div>
       </section>
 
       {/* 4b — sample check */}
       <section id="sandbox" className="relative z-10 flex min-h-screen items-center justify-end px-6 sm:px-12 lg:px-20">
         <div className="flex w-full max-w-2xl flex-col gap-5">
-          <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">Try it. No account needed.</h2>
+                    <VaporizeScrollText>
+            <h2 className="text-4xl font-semibold tracking-tight sm:text-5xl">Try it. No account needed.</h2>
+          </VaporizeScrollText>
           <ScannerSandbox />
         </div>
       </section>
@@ -221,11 +248,13 @@ export default async function Landing() {
       {/* 5 — match */}
       <section id="match" className={`${sectionCls} justify-end`}>
         <div className="max-w-xl">
-          <Eyebrow>04 · Forensic match</Eyebrow>
-          <h2 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">A match you can act on.</h2>
-          <p className="mt-5 text-lg leading-relaxed text-slate-400">
-            Name, verified phone, email, payment id and the exact download timestamp — all in one card.
-          </p>
+         <VaporizeScrollText>
+            <Eyebrow>04 · Forensic match</Eyebrow>
+            <h2 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">A match you can act on.</h2>
+            <p className="mt-5 text-lg leading-relaxed text-slate-400">
+              Name, verified phone, email, payment id and the exact download timestamp – all in one card.
+            </p>
+          </VaporizeScrollText>
           <div className="mt-7 overflow-hidden rounded-2xl border border-red-500/30 bg-[#0d0f15]/90 shadow-[0_0_60px_-20px_rgba(239,68,68,0.5)] backdrop-blur">
             <div className="flex items-center justify-between border-b border-red-500/20 bg-red-500/10 px-4 py-2.5">
               <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-red-400">Example · forensic match</span>
@@ -245,23 +274,29 @@ export default async function Landing() {
       {/* 6 — revoke */}
       <section id="revoke" className={sectionCls}>
         <div className="max-w-xl">
-          <Eyebrow>05 · Revocation</Eyebrow>
-          <h2 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Cut them off in one click.</h2>
-          <p className="mt-5 text-lg leading-relaxed text-slate-400">
-            Revoke a buyer straight from the match card or the searchable ledger. Downloads stop instantly, and an optional outgoing webhook can remove them from your
-            course platform or community.
-          </p>
-          <ul className="mt-7 space-y-3">
-            <Bullet icon={ShieldX}>Status flips to REVOKED and the buyer’s download link is blocked.</Bullet>
-            <Bullet icon={Webhook}>Fire your own webhook to kick them from Telegram, Discord or your LMS.</Bullet>
-          </ul>
+           <VaporizeScrollText>
+            <Eyebrow>05 · Revocation</Eyebrow>
+            <h2 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Cut them off in one click.</h2>
+            <p className="mt-5 text-lg leading-relaxed text-slate-400">
+              Revoke a buyer straight from the match card or the searchable ledger. Downloads stop instantly, and an optional outgoing webhook can remove them from your course platform or community.
+            </p>
+          </VaporizeScrollText>
+
+          <VaporizeScrollText spread={12}>
+            <ul className="mt-7 space-y-3">
+              <Bullet icon={ShieldX}>Status flips to REVOKED and the buyer&apos;s download link is blocked.</Bullet>
+              <Bullet icon={Webhook}>Fire your own webhook to kick them from Telegram, Discord or your LMS.</Bullet>
+            </ul>
+          </VaporizeScrollText>
         </div>
       </section>
 
       {/* 7 — cta */}
       <section id="cta" className="relative z-10 flex min-h-[110vh] flex-col items-center justify-end px-6 pb-20 text-center">
-        <h2 className="max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">Make piracy traceable.</h2>
-        <p className="mt-4 max-w-lg text-slate-400">Upload a master, issue a test copy and trace it back in under a minute.</p>
+       <VaporizeScrollText>
+          <h2 className="max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">Make piracy traceable.</h2>
+          <p className="mt-4 max-w-lg text-slate-400">Upload a master, issue a test copy and trace it back in under a minute.</p>
+        </VaporizeScrollText>
         <Link href="/dashboard" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-indigo-500 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition hover:bg-indigo-400">
           Open the dashboard <ArrowRight className="h-4 w-4" />
         </Link>
