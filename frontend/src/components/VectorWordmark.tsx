@@ -614,18 +614,31 @@ function __OriginkitBase_VectorWordmark(props: VectorWordmarkProps) {
             }
         }
 
+               const onEnter = () => {
+            hasPointer = true
+            if (!running) {
+                running = true
+                raf = requestAnimationFrame(sync)
+            }
+        }
+        const onLeave = () => {
+            hasPointer = false
+        }
         const onMove = (e: PointerEvent) => {
             hasPointer = true
-            // A FRACTION of the rect, not a measurement: clientX and the rect
-            // are in the same zoomed space, so the zoom divides out. This is
-            // the one place getBoundingClientRect is the right tool — every
-            // size the shader reads still comes from offsetWidth (rule G).
             const r = host!.getBoundingClientRect()
             if (r.width <= 0 || r.height <= 0) return
             target.x = (e.clientX - r.left) / r.width
             target.y = 1 - (e.clientY - r.top) / r.height
+            if (!running) {
+                running = true
+                raf = requestAnimationFrame(sync)
+            }
         }
+        host.addEventListener("pointerenter", onEnter)
+        host.addEventListener("pointerleave", onLeave)
         host.addEventListener("pointermove", onMove)
+
 
         // --- loop ---------------------------------------------------------
         let raf = 0
@@ -792,6 +805,8 @@ function __OriginkitBase_VectorWordmark(props: VectorWordmarkProps) {
             if (raf) cancelAnimationFrame(raf)
             ro.disconnect()
             host.removeEventListener("pointermove", onMove)
+            host.removeEventListener("pointerenter", onEnter)
+            host.removeEventListener("pointerleave", onLeave)
             document.removeEventListener("visibilitychange", gate)
             setTimeout(() => {
             if (!canvas.isConnected) gl.getExtension("WEBGL_lose_context")?.loseContext();
