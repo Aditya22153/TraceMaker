@@ -31,7 +31,7 @@ export function ScrollParticles({ sections }: { sections: ScrollSection[] }) {
     try {
       engine = new ParticleEngine({
         host,
-        count: mobile ? 3600 : 8000,
+        count: mobile ? 5000 : 14000,
         shape: sections[0].shape,
         fov: 50,
         pointSize: mobile ? 0.024 : 0.019,
@@ -139,7 +139,7 @@ export function DiagramParticles({
     try {
       engine = new ParticleEngine({
         host,
-        count: window.innerWidth < 768 ? 3200 : 5200,
+        count: window.innerWidth < 768 ? 4500 : 9000,
         shape: shapeRef.current,
         fov: 40,
         pointSize: 0.021,
