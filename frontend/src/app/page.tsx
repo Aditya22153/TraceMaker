@@ -107,11 +107,9 @@ export default async function Landing() {
       <section id="hero" className={`${sectionCls} min-h-screen`}>
         <HeroXRay />
         <div className="max-w-xl pt-10">
-         <VaporizeScrollText>
-            <span className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-400/10 px-3 py-1 text-xs font-medium text-indigo-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Invisible forensic fingerprinting for PDFs
-            </span>
-          </VaporizeScrollText>
+        <span className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-400/10 px-3 py-1 text-xs font-medium text-indigo-200">
+         <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Invisible forensic fingerprinting for PDFs
+       </span>
 
           <VaporizeScrollText spread={18}>
             <WordmarkHeading
