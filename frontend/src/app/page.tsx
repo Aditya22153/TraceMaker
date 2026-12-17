@@ -17,6 +17,7 @@ import { ScrollParticles, ScrollSection } from "../components/particles/Particle
 import HeroXRay from "../components/landing/HeroXRay";
 import ScannerSandbox from "../components/landing/ScannerSandbox";
 import WordmarkHeading from "../components/WordmarkHeading";
+import ArrowRevealButton from "../components/ArrowRevealButton";
 
 const SECTIONS: ScrollSection[] = [
   { id: "hero", shape: "document", side: "right" },
@@ -58,12 +59,29 @@ export default async function Landing() {
           <div className="flex items-center gap-3">
             {userId ? (
               <>
-                <Link
-                  href="/dashboard"
-                  className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-sm font-medium text-slate-900 transition hover:bg-slate-200"
-                >
-                  Open dashboard <ArrowRight className="h-4 w-4" />
-                </Link>
+            <ArrowRevealButton
+            label="Open dashboard"
+            link="/dashboard"
+            newTab={false}
+            padding="8px 20px 8px 8px"
+            gap={14}
+            rounded={100}
+            colors={{ fill: "#6366f1", textColor: "#ffffff" }}
+            border={{ borderWidth: 0 }}
+            font={{ fontSize: 14, fontWeight: 600 }}
+            icon={{
+              side: "right",
+              type: "icon",
+              icon: "arrow",
+              size: 16,
+              padding: 10,
+              rounded: 100,
+              background: "#4f46e5",
+              color: "#ffffff",
+              restAngle: 0,
+              hoverAngle: -45,
+            }}
+          />
                 <UserButton />
               </>
             ) : (
@@ -101,9 +119,29 @@ export default async function Landing() {
             When it shows up on Telegram, drop it in and see exactly who shared it.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/dashboard" className="inline-flex items-center gap-2 rounded-xl bg-indigo-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/30 transition hover:bg-indigo-400">
-              Launch dashboard <ArrowRight className="h-4 w-4" />
-            </Link>
+            <ArrowRevealButton
+            label="Launch dashboard"
+            link="/dashboard"
+            newTab={false}
+            padding="8px 20px 8px 8px"
+            gap={14}
+            rounded={100}
+            colors={{ fill: "#6366f1", textColor: "#ffffff" }}
+            border={{ borderWidth: 0 }}
+            font={{ fontSize: 14, fontWeight: 600 }}
+            icon={{
+              side: "right",
+              type: "icon",
+              icon: "arrow",
+              size: 16,
+              padding: 10,
+              rounded: 100,
+              background: "#4f46e5",
+              color: "#ffffff",
+              restAngle: 0,
+              hoverAngle: -45,
+            }}
+          />
             <a href="#fingerprint" className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-medium transition hover:bg-white/10">
               See how it works
             </a>
