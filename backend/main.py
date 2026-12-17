@@ -18,7 +18,7 @@ from auth import current_user_id
 from database import DATABASE_URL, get_db, init_db
 from forensics.layout import InvalidPdfError
 from models import MasterDocument
-from routes import consent, deliveries, documents, scans, webhooks
+from routes import account, consent, deliveries, documents, scans, webhooks
 from schemas import delivery_out
 from services.deliveries import DeliveryError, issue_delivery
 
@@ -158,6 +158,7 @@ app.include_router(deliveries.router)
 app.include_router(webhooks.router)
 app.include_router(scans.router)
 app.include_router(consent.router)
+app.include_router(account.router)
 
 
 # ---------------------------------------------------------------------------
