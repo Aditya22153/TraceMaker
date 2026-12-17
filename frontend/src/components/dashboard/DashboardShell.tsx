@@ -8,6 +8,7 @@ import {
   Moon,
   ScanSearch,
   SendHorizontal,
+  Settings,
   Sun,
   Users,
 } from "lucide-react";
@@ -35,6 +36,7 @@ const NAV = [
   { href: "/dashboard/issue", label: "Issue & Integrations", sub: "Razorpay · manual", icon: SendHorizontal },
   { href: "/dashboard/scanner", label: "Leak Scanner", sub: "Trace a leaked PDF", icon: ScanSearch },
   { href: "/dashboard/ledger", label: "Buyer Ledger", sub: "Copies & revocation", icon: Users },
+  { href: "/dashboard/settings", label: "Settings", sub: "Privacy & account", icon: Settings },
 ];
 
 export default function DashboardShell({ children }: { children: ReactNode }) {
