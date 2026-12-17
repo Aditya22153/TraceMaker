@@ -8,7 +8,7 @@ import UploadModal from "../../components/dashboard/UploadModal";
 import { btnGhost, btnPrimary, card } from "../../components/ui/styles";
 import { formatDate } from "../../lib/format";
 import { useDocuments } from "../../lib/hooks";
-
+import VaporizeScrollText from "../../components/VaporizeScrollText";
 export default function OverviewPage() {
   const { docs, loading, error, reload } = useDocuments();
   const [open, setOpen] = useState(false);
@@ -18,16 +18,18 @@ export default function OverviewPage() {
 
   return (
     <>
-      <DiagramHero
-        shape="stack"
-        eyebrow="Overview"
-        title="Your master PDFs"
-        description="Upload a master once. TraceMark maps its word geometry so every buyer copy can be traced back from a single leaked page."
-      >
-        <button className={btnPrimary} onClick={() => setOpen(true)}>
-          <Plus className="h-4 w-4" /> Upload Master PDF
-        </button>
-      </DiagramHero>
+     <VaporizeScrollText spread={14}>
+        <DiagramHero
+          shape="stack"
+          eyebrow="Overview"
+          title="Your master PDFs"
+          description="Upload a master once. TraceMark maps its word geometry so every buyer copy can be traced back from a single leaked page."
+        >
+          <button className={btnPrimary} onClick={() => setOpen(true)}>
+            <Plus className="h-4 w-4" /> Upload Master PDF
+          </button>
+        </DiagramHero>
+      </VaporizeScrollText>
 
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
@@ -41,7 +43,9 @@ export default function OverviewPage() {
               <span className="text-xs uppercase tracking-wide text-muted">{s.label}</span>
               <s.icon className={`h-4 w-4 ${s.tone}`} />
             </div>
-            <p className="mt-2 text-2xl font-semibold tabular-nums">{loading ? "–" : s.value.toLocaleString()}</p>
+            <VaporizeScrollText spread={10}>
+              <p className="mt-2 text-2xl font-semibold tabular-nums">{loading ? "–" : s.value.toLocaleString()}</p>
+            </VaporizeScrollText>
           </div>
         ))}
       </div>
