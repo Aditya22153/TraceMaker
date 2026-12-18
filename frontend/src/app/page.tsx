@@ -43,14 +43,14 @@ export default async function Landing() {
       <div className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_50%_-10%,rgba(124,131,255,0.14),transparent_60%)]" />
 <div className="pointer-events-none fixed inset-0 z-10">
      <LineCursor
-       colors={["#38BDF8", "#A855F7", "#F472B6"]}
-       colorShift={1.5}
-       opacity={25}
-       thickness={2}
-       trails={60}
-       trailLength={30}
-       label={false}
-     />
+          colors={["#00FFFF"]}
+          colorShift={1.5}
+          opacity={15}
+          thickness={2}
+          trails={60}
+          trailLength={30}
+          label={false}
+        />
    </div>
       {/* nav */}
       <header className="fixed inset-x-0 top-0 z-50 border-b border-white/5 bg-[#07080c]/70 backdrop-blur-md">
