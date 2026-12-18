@@ -45,7 +45,7 @@ export default async function Landing() {
      <LineCursor
           colors={["#00FFFF"]}
           colorShift={1.5}
-          opacity={15}
+          opacity={10}
           thickness={2}
           trails={60}
           trailLength={30}
