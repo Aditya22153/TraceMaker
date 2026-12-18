@@ -20,6 +20,7 @@ import WordmarkHeading from "../components/WordmarkHeading";
 import ArrowRevealButton from "../components/ArrowRevealButton";
 import VaporizeScrollText from "../components/VaporizeScrollText";
 import LineCursor from "../components/LineCursor";
+import MouseEffects from "../components/MouseEffects";
 
 const SECTIONS: ScrollSection[] = [
   { id: "hero", shape: "document", side: "right" },
@@ -50,6 +51,23 @@ export default async function Landing() {
           trails={60}
           trailLength={30}
           label={false}
+        />
+  <LineCursor
+          colors={["#00FFFF"]}
+          colorShift={1.5}
+          opacity={5}
+          thickness={2}
+          trails={60}
+          trailLength={30}
+          label={false}
+        />
+        <MouseEffects
+          color="#00FFFF"
+          interactionMode="sniper"
+          duration={0.3}
+          strokeWidth={2}
+          effectSize={90}
+          showLabel={false}
         />
    </div>
       {/* nav */}
