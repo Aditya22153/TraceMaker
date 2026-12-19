@@ -85,6 +85,16 @@ export class ParticleEngine {
   private scatter: Float32Array;
   private disp: Float32Array;
   private vel: Float32Array;
+  private handleContextLost = (e: Event) => {
+  e.preventDefault();
+};
+
+private handleContextRestored = () => {
+  const rect = this.host.getBoundingClientRect();
+  const w = Math.max(rect.width, 10);
+  const h = Math.max(rect.height, 10);
+  this.renderer.setSize(w, h, false);
+};
   private delay: Float32Array;
   private seed: Float32Array;
 
@@ -128,11 +138,13 @@ export class ParticleEngine {
     const w = Math.max(rect.width, 10);
     const h = Math.max(rect.height, 10);
 
-    this.renderer = new WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" });
+    this.renderer = new WebGLRenderer({ antialias: false, alpha: true, powerPreference: "default" });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setSize(w, h, false);
     this.renderer.setClearColor(0x000000, 0);
     const canvas = this.renderer.domElement;
+    canvas.addEventListener("webglcontextlost", this.handleContextLost, false);
+    canvas.addEventListener("webglcontextrestored", this.handleContextRestored, false);
     canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;";
     this.host.appendChild(canvas);
 
@@ -237,6 +249,8 @@ export class ParticleEngine {
     window.removeEventListener("pointerdown", this.onDown);
     this.geometry.dispose();
     this.material.dispose();
+    this.renderer.domElement.removeEventListener("webglcontextlost", this.handleContextLost);
+    this.renderer.domElement.removeEventListener("webglcontextrestored", this.handleContextRestored);
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }
