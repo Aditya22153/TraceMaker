@@ -45,8 +45,10 @@ def public_base(request: Request) -> str:
     return settings.PUBLIC_BASE_URL or str(request.base_url).rstrip("/")
 
 
-def download_url(request: Request, delivery_id: int) -> str:
-    return f"{public_base(request)}/api/deliveries/{delivery_id}/download"
+def download_url(request: Request, download_token: Optional[str]) -> Optional[str]:
+    if not download_token:
+        return None
+    return f"{public_base(request)}/api/deliveries/download/{download_token}"
 
 
 def delivery_out(d: BuyerDelivery, request: Request, document_title: Optional[str] = None) -> dict[str, Any]:
@@ -61,7 +63,7 @@ def delivery_out(d: BuyerDelivery, request: Request, document_title: Optional[st
         "fingerprint_hex": d.fingerprint_hex,
         "status": d.status,
         "created_at": iso(d.created_at),
-        "download_url": download_url(request, d.id),
+        "download_url": download_url(request, d.download_token),
     }
 
 
