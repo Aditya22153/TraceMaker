@@ -1,6 +1,7 @@
 """Buyer ledger, manual issue, download and revoke endpoints."""
 from __future__ import annotations
 
+import logging
 from typing import Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request
@@ -15,6 +16,7 @@ from schemas import IssueRequest, delivery_out
 from services.deliveries import DeliveryError, delivery_file, issue_delivery
 from services.notify import fire_revoke_webhook
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/deliveries", tags=["deliveries"])
 
 
@@ -31,9 +33,11 @@ def issue(
     try:
         delivery = issue_delivery(db, doc, name=body.name, email=body.email, phone=body.phone, payment_id="MANUAL")
     except DeliveryError as exc:
-        raise HTTPException(500, str(exc)) from exc
+        logger.exception("DeliveryError while issuing PDF")
+        raise HTTPException(500, "Failed to generate fingerprinted PDF.") from exc
     except Exception as exc:  # noqa: BLE001
-        raise HTTPException(500, f"Failed to generate fingerprinted PDF: {exc}") from exc
+        logger.exception("Unexpected error while issuing PDF")
+        raise HTTPException(500, "Failed to generate fingerprinted PDF.") from exc
     return delivery_out(delivery, request, doc.title)
 
 
@@ -72,10 +76,14 @@ def list_deliveries(
     return [delivery_out(d, request) for d in rows]
 
 
-# NOTE: intentionally PUBLIC (no Clerk) - buyers open this link from WhatsApp / e-mail.
-@router.get("/{delivery_id}/download")
-def download(delivery_id: int, db: Session = Depends(get_db)):
-    delivery = db.get(BuyerDelivery, delivery_id)
+# NOTE: PUBLIC (no Clerk) - protected by an unguessable download_token.
+@router.get("/download/{download_token}")
+def download(download_token: str, db: Session = Depends(get_db)):
+    delivery = db.scalar(
+        select(BuyerDelivery)
+        .options(joinedload(BuyerDelivery.document))
+        .where(BuyerDelivery.download_token == download_token)
+    )
     if not delivery:
         raise HTTPException(404, "Delivery not found.")
     if delivery.status == "REVOKED":
@@ -102,6 +110,15 @@ def revoke(
     delivery.status = "REVOKED"
     db.commit()
     db.refresh(delivery)
+
+    # Delete the generated PDF file from disk on revoke
+    path = delivery_file(delivery)
+    if path.exists():
+        try:
+            path.unlink()
+        except OSError:
+            logger.exception("Failed to delete revoked file for delivery %s", delivery.id)
+
     hook = {"status": "skipped", "reason": "already revoked"}
     if not already:
         hook = fire_revoke_webhook(
