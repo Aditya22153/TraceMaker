@@ -3,6 +3,7 @@
 import hashlib
 import logging
 import secrets
+import uuid
 from contextlib import asynccontextmanager
 from typing import Optional
 
@@ -11,10 +12,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from auth import current_user_id
+from config import settings
 from database import DATABASE_URL, get_db, init_db
 from forensics.layout import InvalidPdfError
 from models import MasterDocument
@@ -24,6 +29,8 @@ from services.deliveries import DeliveryError, issue_delivery
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("tracemark")
+
+limiter = Limiter(key_func=get_remote_address)
 
 
 @asynccontextmanager
@@ -37,10 +44,12 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="TraceMark API", version="1.0.0", lifespan=lifespan)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "https://tracemark-one.vercel.app"],
+    allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -90,8 +99,10 @@ class IssueDocumentRequest(BaseModel):
     buyer_phone: Optional[str] = None
     buyer_email: Optional[str] = None
 
+
 CreateKeyRequest.model_rebuild()
 IssueDocumentRequest.model_rebuild()
+
 
 def verify_live_api_key(
     authorization: Optional[str] = Header(None),
@@ -166,7 +177,9 @@ app.include_router(account.router)
 # ---------------------------------------------------------------------------
 
 @app.post("/api/keys", status_code=status.HTTP_201_CREATED, tags=["api-keys"])
+@limiter.limit("10/minute")
 def create_api_key(
+    request: Request,
     payload: CreateKeyRequest = CreateKeyRequest(),
     user_id: str = Depends(current_user_id),
     db: Session = Depends(get_db),
@@ -236,6 +249,14 @@ def revoke_api_key(
     user_id: str = Depends(current_user_id),
     db: Session = Depends(get_db),
 ):
+    try:
+        uuid.UUID(key_id)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid API key ID format.",
+        ) from exc
+
     result = db.execute(
         text(
             """
@@ -262,6 +283,7 @@ def revoke_api_key(
 # ---------------------------------------------------------------------------
 
 @app.post("/api/v1/issue", tags=["v1"])
+@limiter.limit("10/minute")
 def issue_watermarked_document(
     payload: IssueDocumentRequest,
     request: Request,
@@ -283,8 +305,10 @@ def issue_watermarked_document(
             payment_id=f"API:{auth_ctx['key_id'][:8]}",
         )
     except DeliveryError as exc:
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+        log.exception("DeliveryError in /api/v1/issue")
+        raise HTTPException(status_code=500, detail="Failed to generate fingerprinted PDF.") from exc
     except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=500, detail=f"Failed to generate fingerprinted PDF: {exc}") from exc
+        log.exception("Unexpected error in /api/v1/issue")
+        raise HTTPException(status_code=500, detail="Failed to generate fingerprinted PDF.") from exc
 
     return delivery_out(delivery, request, doc.title)
