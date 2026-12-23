@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import secrets
 from pathlib import Path
 from typing import Optional
 
@@ -49,6 +50,7 @@ def issue_delivery(
         fingerprint_hex="00000000",
         status="ACTIVE",
         output_file_path="",
+        download_token=secrets.token_urlsafe(32),
     )
     db.add(delivery)
     db.flush()  # assigns the auto-increment id which is encoded into the PDF
