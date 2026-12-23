@@ -9,6 +9,7 @@ user_id columns hold the Clerk user id of the owning creator (NULL = legacy/unow
 """
 from __future__ import annotations
 
+import secrets
 import uuid
 from datetime import datetime, timezone
 from typing import Optional
@@ -25,6 +26,10 @@ DEFAULT_DETERRENCE_TEXT = (
 
 def _uuid() -> str:
     return str(uuid.uuid4())
+
+
+def _download_token() -> str:
+    return secrets.token_urlsafe(32)
 
 
 def _now() -> datetime:
@@ -62,6 +67,9 @@ class BuyerDelivery(Base):
     fingerprint_hex: Mapped[str] = mapped_column(String(16))
     status: Mapped[str] = mapped_column(String(16), default="ACTIVE", index=True)
     output_file_path: Mapped[str] = mapped_column(String(500), default="")
+    download_token: Mapped[Optional[str]] = mapped_column(
+        String(128), unique=True, index=True, nullable=True, default=_download_token
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     document: Mapped[MasterDocument] = relationship(back_populates="deliveries")
