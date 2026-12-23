@@ -12,7 +12,7 @@ const securityHeaders = [
       "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.clerk.accounts.dev https://clerk.tracemark-one.vercel.app https://checkout.razorpay.com",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: https://img.clerk.com",
-      "connect-src 'self' https://*.clerk.accounts.dev https://clerk.tracemark-one.vercel.app https://api.razorpay.com",
+      "connect-src 'self' https://*.clerk.accounts.dev https://clerk.tracemark-one.vercel.app https://api.razorpay.com https://tracemaker.onrender.com",
       "frame-src https://*.clerk.accounts.dev https://api.razorpay.com",
       "frame-ancestors 'none'",
     ].join("; "),
