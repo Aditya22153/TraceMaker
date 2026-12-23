@@ -19,6 +19,18 @@ def _resolve_path(value: str) -> Path:
     return path if path.is_absolute() else (BASE_DIR / path).resolve()
 
 
+_INSECURE_SECRETS = {"", "change-me", "change-me-to-a-long-random-string"}
+
+
+def _require_secret(name: str, min_length: int = 32) -> str:
+    value = os.getenv(name, "").strip()
+    if value in _INSECURE_SECRETS or len(value) < min_length:
+        raise RuntimeError(
+            f"CRITICAL: {name} must be set to a random string of at least {min_length} characters."
+        )
+    return value
+
+
 class Settings:
     DATABASE_URL: str = os.getenv("DATABASE_URL", "").strip() or f"sqlite:///{(BASE_DIR / 'tracemark.db').as_posix()}"
     CORS_ORIGINS: list[str] = [
@@ -28,7 +40,7 @@ class Settings:
     STORAGE_DIR: Path = _resolve_path(os.getenv("STORAGE_DIR", "./storage"))
     MAX_UPLOAD_BYTES: int = int(float(os.getenv("MAX_UPLOAD_MB", "50")) * 1024 * 1024)
 
-    FINGERPRINT_SECRET: str = os.getenv("FINGERPRINT_SECRET", "change-me-to-a-long-random-string")
+    FINGERPRINT_SECRET: str = _require_secret("FINGERPRINT_SECRET", min_length=32)
     MIN_MATCH_CONFIDENCE: float = float(os.getenv("MIN_MATCH_CONFIDENCE", "70"))
 
     RAZORPAY_WEBHOOK_SECRET: str = os.getenv("RAZORPAY_WEBHOOK_SECRET", "").strip()
