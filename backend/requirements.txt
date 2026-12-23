@@ -9,3 +9,4 @@ httpx>=0.27
 clerk-backend-api>=3.0
 # Needed only when DATABASE_URL points to PostgreSQL (e.g. Neon):
 psycopg2-binary>=2.9
+slowapi
