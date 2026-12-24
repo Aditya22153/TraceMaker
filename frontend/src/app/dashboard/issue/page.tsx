@@ -164,6 +164,16 @@ function IssueInner() {
 
   const noteSnippet = JSON.stringify({ notes: { name: "Buyer name", document_id: docId || "<MASTER_DOCUMENT_ID>" } }, null, 2);
 
-  const curlSnippet = `curl -X POST "${API_URL}/api/v1/issue" \\
+   const curlSnippet = `curl -X POST "${API_URL}/api/v1/issue" \\
   -H "Authorization: Bearer ${newlyCreatedKey?.raw_key ?? "tm_live_your_api_key_here"}" \\
-  -H "Content-Type:
+  -H "Content-Type: application/json" \\
+  -d '${JSON.stringify(
+    {
+      document_id: docId || "<MASTER_DOCUMENT_ID>",
+      buyer_name: "Asha Verma",
+      buyer_phone: "+919811122233",
+      buyer_email: "asha@example.com",
+    },
+    null,
+    2
+  )}'`;
