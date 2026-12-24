@@ -1,6 +1,6 @@
 "use client";
 
-import { FileUp, Loader2, X } from "lucide-react";
+import { FileArrowUpIcon as FileUp, DotsThreeIcon as Loader2, XIcon as X } from "@phosphor-icons/react";
 import { DragEvent, useRef, useState } from "react";
 import { api, MasterDoc } from "../../lib/api";
 import { btnGhost, btnPrimary, input, label } from "../ui/styles";
@@ -72,10 +72,10 @@ export default function UploadModal({
         onClick={(e) => e.stopPropagation()}
         style={{ animation: "tm-toast-in .2s ease-out both" }}
       >
-        <div className="mb-5 flex items-start justify-between">
+        <div className="mb-4 flex items-start justify-between">
           <div>
-            <h2 className="text-lg font-semibold">Upload Master PDF</h2>
-            <p className="mt-1 text-sm text-muted">Upload once. Every buyer gets a unique, invisibly fingerprinted copy.</p>
+            <h2 className="title-2">Upload Master PDF</h2>
+            <p className="body-6 mt-1 text-muted">Upload once. Every buyer gets a unique, invisibly fingerprinted copy.</p>
           </div>
           <button onClick={onClose} disabled={busy} className="text-muted hover:text-fg" aria-label="Close">
             <X className="h-5 w-5" />
@@ -90,17 +90,17 @@ export default function UploadModal({
           onDragLeave={() => setDrag(false)}
           onDrop={onDrop}
           onClick={() => fileRef.current?.click()}
-          className={`mb-4 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed px-4 py-7 text-center transition ${
+          className={`mb-4 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition ${
             drag ? "border-accent bg-accent/10" : "border-line hover:border-accent/50"
           }`}
         >
           <FileUp className="h-6 w-6 text-accent" />
           {file ? (
-            <p className="text-sm font-medium">
+            <p className="body-5">
               {file.name} <span className="text-muted">({(file.size / 1024 / 1024).toFixed(2)} MB)</span>
             </p>
           ) : (
-            <p className="text-sm text-muted">
+            <p className="body-6 text-muted">
               <span className="font-medium text-fg">Drop your PDF here</span> or click to browse
             </p>
           )}
@@ -120,7 +120,7 @@ export default function UploadModal({
               onChange={(e) => setFooter(e.target.value)}
               maxLength={300}
             />
-            <p className="mt-1 text-xs text-muted">Shown in small grey type. The buyer’s name is never printed — it lives in the layout geometry.</p>
+            <p className="caption-5 mt-1 text-muted">Shown in small grey type. The buyer’s name is never printed — it lives in the layout geometry.</p>
           </div>
         </div>
 
@@ -129,7 +129,7 @@ export default function UploadModal({
             Cancel
           </button>
           <button className={btnPrimary} onClick={submit} disabled={busy || !file}>
-            {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+            {busy && <Loader2 className="h-4 w-4 animate-pulse" />}
             {busy ? "Analysing layout…" : "Upload & analyse"}
           </button>
         </div>

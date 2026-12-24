@@ -1,17 +1,6 @@
 "use client";
 
-import {
-  AlertTriangle,
-  ArrowLeft,
-  Fingerprint,
-  LayoutDashboard,
-  Moon,
-  ScanSearch,
-  SendHorizontal,
-  Settings,
-  Sun,
-  Users,
-} from "lucide-react";
+import { WarningIcon as AlertTriangle, ArrowLeftIcon as ArrowLeft, FingerprintIcon as Fingerprint, SquaresFourIcon as LayoutDashboard, MoonIcon as Moon, MagnifyingGlassIcon as ScanSearch, PaperPlaneRightIcon as SendHorizontal, GearSixIcon as Settings, SunIcon as Sun, UsersIcon as Users } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SignInButton, UserButton, useAuth } from "@clerk/nextjs";
@@ -79,12 +68,12 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
       <ToastProvider>
         <div data-theme={theme} className="min-h-screen bg-surface text-fg">
           {/* Sidebar (desktop) */}
-          <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-panel lg:flex">
-            <Link href="/" className="flex items-center gap-2.5 px-5 py-5">
+          <aside className="fixed inset-y-3 left-3 z-30 hidden w-64 flex-col overflow-y-auto rounded-2xl border border-line bg-panel lg:flex">
+            <Link href="/" className="flex items-center gap-2 px-4 py-4">
               <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent/15 text-accent ring-1 ring-accent/30">
                 <Fingerprint className="h-5 w-5" />
               </span>
-              <span className="text-lg font-semibold tracking-tight">TraceMark</span>
+              <span className="title-2">TraceMark</span>
             </Link>
             <nav className="flex-1 space-y-1 px-3 py-2">
               {NAV.map(({ href, label, sub, icon: Icon }) => {
@@ -93,35 +82,36 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                   <Link
                     key={href}
                     href={href}
-                    className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 transition ${
+                    aria-current={active ? "page" : undefined}
+                    className={`group flex items-center gap-3 rounded-xl px-3 py-2 transition ${
                       active ? "bg-accent/12 text-fg ring-1 ring-accent/30" : "text-muted hover:bg-panel2 hover:text-fg"
                     }`}
                   >
                     <Icon className={`h-[18px] w-[18px] ${active ? "text-accent" : ""}`} />
                     <span className="leading-tight">
-                      <span className="block text-sm font-medium">{label}</span>
-                      <span className="block text-[11px] text-muted">{sub}</span>
+                      <span className="body-5 block">{label}</span>
+                      <span className="caption-5 block text-muted">{sub}</span>
                     </span>
                   </Link>
                 );
               })}
             </nav>
-            <div className="space-y-3 border-t border-line p-4">
+            <div className="space-y-3 p-4">
               <div className="flex items-center justify-between rounded-lg bg-panel2 px-3 py-2">
                 {isSignedIn ? (
                   <div className="flex items-center gap-3">
                     <UserButton />
-                    <span className="text-xs text-muted">Account</span>
+                    <span className="caption-5 text-muted">Account</span>
                   </div>
                 ) : (
                   <SignInButton mode="modal">
-                    <button className="w-full rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90">
+                    <button className="caption-3 w-full rounded-lg bg-accent px-3 py-1 text-white transition hover:opacity-90">
                       Sign in
                     </button>
                   </SignInButton>
                 )}
               </div>
-              <div className="flex items-center justify-between rounded-lg bg-panel2 px-3 py-2 text-xs">
+              <div className="caption-5 flex items-center justify-between rounded-lg bg-panel2 px-3 py-2">
                 <span className="flex items-center gap-2 text-muted">
                   <span
                     className={`h-2 w-2 rounded-full ${
@@ -134,14 +124,14 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                   {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
                 </button>
               </div>
-              <Link href="/" className="flex items-center gap-2 px-1 text-xs text-muted hover:text-fg">
+              <Link href="/" className="caption-5 flex items-center gap-2 px-1 text-muted hover:text-fg">
                 <ArrowLeft className="h-3.5 w-3.5" /> Back to website
               </Link>
             </div>
           </aside>
 
           {/* Top bar (mobile) */}
-          <header className="sticky top-0 z-30 border-b border-line bg-panel/95 backdrop-blur lg:hidden">
+          <header className="sticky top-0 z-30 bg-panel/90 backdrop-blur lg:hidden">
             <div className="flex items-center justify-between px-4 py-3">
               <Link href="/" className="flex items-center gap-2 font-semibold">
                 <Fingerprint className="h-5 w-5 text-accent" /> TraceMark
@@ -154,7 +144,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                   <UserButton />
                 ) : (
                   <SignInButton mode="modal">
-                    <button className="rounded-lg bg-accent px-2.5 py-1 text-xs font-semibold text-white">
+                    <button className="caption-3 rounded-lg bg-accent px-2 py-1 text-white">
                       Sign in
                     </button>
                   </SignInButton>
@@ -166,7 +156,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                 <Link
                   key={href}
                   href={href}
-                  className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium ${
+                  className={`flex shrink-0 items-center gap-1 rounded-lg px-3 py-1 text-xs font-medium ${
                     isActive(href) ? "bg-accent/15 text-accent" : "text-muted"
                   }`}
                 >
@@ -177,16 +167,16 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
             </nav>
           </header>
 
-          <main className="px-4 py-6 lg:ml-64 lg:px-10 lg:py-8">
+          <main className="px-4 py-6 lg:ml-70 lg:px-10 lg:py-8">
             <div className="mx-auto max-w-6xl">
               {backend === "offline" && (
-                <div className="mb-5 flex items-start gap-3 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm">
+                <div className="body-6 mb-4 flex items-start gap-3 rounded-xl border border-red-500/40 bg-red-500/10 p-4">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
                   <div>
                     <p className="font-medium text-red-500">Backend not reachable at {API_URL}</p>
                     <p className="mt-1 text-muted">
                       Start the API in a second terminal:{" "}
-                      <code className="rounded bg-panel2 px-1.5 py-0.5 font-mono text-xs text-fg">
+                      <code className="caption-5 rounded bg-panel2 px-1 py-0.5 font-mono text-fg">
                         cd backend; uvicorn main:app --reload --port 8000
                       </code>
                     </p>

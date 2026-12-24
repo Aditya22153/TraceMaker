@@ -26,9 +26,9 @@ export default function DiagramHero({
       <div className="tm-grid-bg pointer-events-none absolute inset-0 opacity-40" />
       <DiagramParticles shape={shape} scanning={scanning} theme={theme} />
       <div className="relative z-10 flex h-full min-h-[230px] max-w-lg flex-col justify-center gap-3 p-6 sm:p-8">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">{eyebrow}</span>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
-        <p className="text-sm leading-relaxed text-muted">{description}</p>
+        <span className="caption-3 text-accent">{eyebrow}</span>
+        <h1 className="heading-5">{title}</h1>
+        <p className="body-6 text-muted">{description}</p>
         {children && <div className="mt-1 flex flex-wrap gap-2">{children}</div>}
       </div>
     </section>

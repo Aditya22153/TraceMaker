@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Eye, Fingerprint, ScanLine } from "lucide-react";
+import { EyeIcon as Eye, FingerprintIcon as Fingerprint, ScanIcon as ScanLine } from "@phosphor-icons/react";
 import { XRAY_BUYER, XRAY_LINES } from "./demoData";
 
 type Mode = "normal" | "xray";
@@ -31,7 +31,7 @@ export default function HeroXRay() {
     : "radial-gradient(circle 999px at 50% 50%, #000, #000)";
 
   return (
-    <div className="absolute right-[19%] top-1/2 hidden w-[min(23vw,440px)] -translate-y-1/2 lg:block">
+    <div className="mx-auto w-full max-w-xs">
       <div
         ref={ref}
         onPointerMove={onMove}
@@ -39,21 +39,12 @@ export default function HeroXRay() {
         className="relative aspect-[2/3] w-full rounded-2xl border"
         style={{
           transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-          transition: "transform 120ms ease-out, border-color .3s, background-color .3s, box-shadow .3s",
+          transition: "transform 500ms cubic-bezier(0.22,1,0.36,1)",
           borderColor: xray ? "rgba(129,140,248,.45)" : "transparent",
           backgroundColor: xray ? "rgba(13,15,21,.72)" : "transparent",
           boxShadow: xray ? "0 0 60px -20px rgba(124,131,255,.55)" : "none",
         }}
       >
-        {/* cursor spotlight (Overlay View only) */}
-        {pointer && xray && (
-          <div
-            className="pointer-events-none absolute inset-0 rounded-2xl"
-            style={{
-              background: `radial-gradient(circle 120px at ${pointer.x}px ${pointer.y}px, rgba(124,131,255,0.18), transparent 70%)`,
-            }}
-          />
-        )}
 
         {/* word-gap lines (visible in Overlay View only) */}
         <div
@@ -77,7 +68,7 @@ export default function HeroXRay() {
                           <>
                             <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-emerald-300 shadow-[0_0_8px_2px_rgba(110,231,183,.6)]" />
                             {li % 3 === 0 && (
-                              <span className="absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-emerald-400/15 px-1 font-mono text-[9px] text-emerald-300">
+                              <span className="caption-5 absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-emerald-400/15 px-1 font-mono text-emerald-300">
                                 ±0.35 pt
                               </span>
                             )}
@@ -101,22 +92,22 @@ export default function HeroXRay() {
             maskImage: lens,
           }}
         >
-          <div className="rounded-xl border border-indigo-400/40 bg-[#0d0f15]/95 p-3 backdrop-blur">
-            <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-indigo-300">
+          <div className="rounded-xl border border-indigo-400/40 bg-panel/95 p-3 backdrop-blur">
+            <p className="rounded-lg bg-black/80 py-1 caption-3 flex items-center gap-1 text-indigo-300">
               <Fingerprint className="h-3.5 w-3.5" /> Sample metadata · simulated
             </p>
-            <p className="mt-1.5 text-sm font-semibold text-slate-100">{XRAY_BUYER.name}</p>
-            <p className="font-mono text-[11px] text-slate-300">
+            <p className="rounded-lg bg-black/80 py-1 button-sm mt-1 text-slate-100">{XRAY_BUYER.name}</p>
+            <p className="rounded-lg bg-black/80 py-1 caption-5 font-mono text-slate-300">
               delivery #{XRAY_BUYER.deliveryId} · fp {XRAY_BUYER.fingerprint}
             </p>
-            <p className="font-mono text-[11px] text-slate-400">{XRAY_BUYER.phone}</p>
+            <p className="rounded-lg bg-black/80 py-1 caption-5 font-mono text-slate-400">{XRAY_BUYER.phone}</p>
           </div>
         </div>
       </div>
 
       {/* toggle */}
       <div className="mt-4 flex justify-center">
-        <div role="group" aria-label="Document view" className="inline-flex rounded-full border border-white/10 bg-[#0d0f15]/80 p-1 backdrop-blur">
+        <div role="group" aria-label="Document view" className="inline-flex rounded-full border border-white/10 bg-panel/80 p-1 backdrop-blur">
           {(
             [
               ["normal", "Normal View", Eye],
@@ -128,7 +119,7 @@ export default function HeroXRay() {
               type="button"
               aria-pressed={mode === m}
               onClick={() => setMode(m)}
-              className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+              className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition ${
                 mode === m ? "bg-indigo-500 text-white shadow shadow-indigo-500/30" : "text-slate-300 hover:text-white"
               }`}
             >
@@ -137,7 +128,7 @@ export default function HeroXRay() {
           ))}
         </div>
       </div>
-      <p className="mt-2 text-center text-[11px] text-slate-300">
+      <p className="rounded-lg bg-black/80 py-1 caption-5 mt-2 text-center text-slate-300">
         {xray
           ? "Gaps are exaggerated for visibility. Real shifts are 0.35 pt."
           : "Switch to Overlay View to see the layout markers and sample metadata."}

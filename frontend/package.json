@@ -8,15 +8,17 @@
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit"
   },
-  "dependencies": {     
+  "dependencies": {
     "@clerk/nextjs": "latest",
+    "@phosphor-icons/react": "^2.1.10",
+    "geist": "^1.10.0",
+    "gsap": "^3.12.5",
     "lucide-react": "^1.88.0",
+    "motion": "^12.0.0",
     "next": "16.4.6",
     "react": "19.2.6",
     "react-dom": "19.2.6",
-    "three": "^0.187.0",
-    "motion": "^12.0.0",
-    "gsap": "^3.12.5"
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.1.17",

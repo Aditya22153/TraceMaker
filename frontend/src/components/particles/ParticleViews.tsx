@@ -13,6 +13,8 @@ export interface ScrollSection {
   id: string;
   shape: ShapeName;
   side: "left" | "right" | "center";
+  /** 0 to 1, lowered where the diagram sits behind text */
+  dim?: number;
 }
 
 /**
@@ -62,6 +64,7 @@ export function ScrollParticles({ sections }: { sections: ScrollSection[] }) {
       const visH = 2 * Math.tan((50 * Math.PI) / 360) * 5;
       const visW = visH * (vw / vh);
       engine.setShape(sec.shape);
+      host.style.opacity = String(isMobile ? 0.2 : (sec.dim ?? 1));
       engine.setAssemble(1 - smoothstep(0.12, 0.55, bestT));
       engine.setScale(isMobile ? Math.min(1.0, visW * 0.3) : Math.min(1.5, visW * 0.19));
       if (isMobile) engine.setOffset(0, 0.2);
@@ -98,7 +101,7 @@ export function ScrollParticles({ sections }: { sections: ScrollSection[] }) {
     };
   }, [sections]);
 
-  return <div ref={hostRef} aria-hidden className="pointer-events-none fixed -inset-6 z-0" />;
+  return <div ref={hostRef} aria-hidden className="pointer-events-none fixed -inset-6 z-0 transition-opacity duration-500" />;
 }
 
 /**
@@ -170,5 +173,5 @@ export function DiagramParticles({
     };
   }, [theme]);
 
-  return <div ref={hostRef} aria-hidden className={`pointer-events-none absolute inset-0 ${className}`} />;
+  return <div ref={hostRef} aria-hidden className={`pointer-events-none absolute inset-0 max-md:opacity-25 ${className}`} />;
 }

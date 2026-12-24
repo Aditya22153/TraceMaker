@@ -40,7 +40,7 @@ export const SAMPLES: Sample[] = [
   {
     id: "reprint",
     file: "Module3_reprinted.pdf",
-    detail: "Re-exported via Print to PDF · 14 pages",
+    detail: "Exported again via Print to PDF · 14 pages",
     ms: 1840,
     result: {
       matched: true,
