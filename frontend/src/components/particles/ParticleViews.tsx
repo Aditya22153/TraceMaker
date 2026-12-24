@@ -15,6 +15,8 @@ export interface ScrollSection {
   side: "left" | "right" | "center";
   /** 0 to 1, lowered where the diagram sits behind text */
   dim?: number;
+  /** keep the particles scattered instead of forming the diagram */
+  dispersed?: boolean;
 }
 
 /**
@@ -65,7 +67,7 @@ export function ScrollParticles({ sections }: { sections: ScrollSection[] }) {
       const visW = visH * (vw / vh);
       engine.setShape(sec.shape);
       host.style.opacity = String(isMobile ? Math.min(0.2, sec.dim ?? 1) : (sec.dim ?? 1));
-      engine.setAssemble(1 - smoothstep(0.12, 0.55, bestT));
+      engine.setAssemble(sec.dispersed ? 0 : 1 - smoothstep(0.12, 0.55, bestT));
       engine.setScale(isMobile ? Math.min(1.0, visW * 0.3) : Math.min(1.5, visW * 0.19));
       if (isMobile) engine.setOffset(0, 0.2);
       else if (sec.side === "center") engine.setOffset(0, 0.2);
