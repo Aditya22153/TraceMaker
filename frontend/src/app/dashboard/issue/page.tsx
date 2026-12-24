@@ -159,7 +159,7 @@ function IssueInner() {
       const token = await getToken();
       const res = await fetch(`${API_URL}/api/keys/${encodeURIComponent(id)}`, {
         method: "DELETE",
-        headers: token ? { Authorization: `Bearer ${token}` } : {}, }); if (!res.ok) { const data = await res.json().catch(() => ({})); throw new Error(data?.detail \vert{}\vert{} "Could not revoke API key."); } if (newlyCreatedKey?.id === id) setNewlyCreatedKey(null); toast.success("API key revoked."); await loadKeys(); } catch (err) { toast.error(err instanceof Error ? err.message : "Could not revoke API key."); } finally { setRevokingId(null); } };  const copy = async (text: string, what: string) => { (await copyText(text)) ? toast.success(`${what} copied.`) : toast.error("Clipboard unavailable.");
+        headers: token ? { Authorization: `Bearer ${token}` } : {}, }); if (!res.ok) { const data = await res.json().catch(() => ({})); throw new Error(data?.detail || "Could not revoke API key."); } if (newlyCreatedKey?.id === id) setNewlyCreatedKey(null); toast.success("API key revoked."); await loadKeys(); } catch (err) { toast.error(err instanceof Error ? err.message : "Could not revoke API key."); } finally { setRevokingId(null); } };  const copy = async (text: string, what: string) => { (await copyText(text)) ? toast.success(`${what} copied.`) : toast.error("Clipboard unavailable.");
   };
 
   const noteSnippet = JSON.stringify({ notes: { name: "Buyer name", document_id: docId || "<MASTER_DOCUMENT_ID>" } }, null, 2);
