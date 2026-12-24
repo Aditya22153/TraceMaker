@@ -13,8 +13,14 @@ import TaglineReveal from "../components/landing/TaglineReveal";
 import { FAQ } from "../components/landing/faqData";
 
 const SECTIONS: ScrollSection[] = [
-  { id: "tagline", shape: "fingerprint", side: "center", dim: 0.2 },
-  { id: "cta", shape: "shield", side: "center", dim: 0.6 },
+  { id: "hero", shape: "document", side: "center", dim: 0.4 },
+  { id: "tagline", shape: "fingerprint", side: "center", dim: 0.35 },
+  { id: "strip", shape: "fingerprint", side: "right", dim: 0.8 },
+  { id: "how", shape: "distribution", side: "right", dim: 0.8 },
+  { id: "sandbox", shape: "scanner", side: "left", dim: 0.9 },
+  { id: "benefits", shape: "match", side: "right", dim: 0.6 },
+  { id: "faq", shape: "ledger", side: "left", dim: 0.8 },
+  { id: "cta", shape: "shield", side: "center", dim: 0.8 },
 ];
 
 const BENEFITS = [
