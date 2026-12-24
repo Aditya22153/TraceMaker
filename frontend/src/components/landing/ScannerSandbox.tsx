@@ -47,7 +47,7 @@ export default function ScannerSandbox() {
   return (
     <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-white/10 bg-panel/90 backdrop-blur">
       <div className="flex items-center justify-between px-4 py-3">
-        <span className="caption-3 text-indigo-300">Try Sample Check</span>
+        <span className="caption-3 text-[#d4ff4f]">Try Sample Check</span>
         <span className="caption-5 rounded-full border border-white/10 px-2 py-0.5 text-slate-300">Demo data · no upload</span>
       </div>
 
@@ -60,16 +60,16 @@ export default function ScannerSandbox() {
                 <button
                   type="button"
                   onClick={() => run(s)}
-                  className="group flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-left transition hover:border-indigo-400/50 hover:bg-indigo-400/5"
+                  className="group flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-left transition hover:border-[#d4ff4f]/50 hover:bg-[#d4ff4f]/5"
                 >
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-indigo-400/10 text-indigo-300 ring-1 ring-indigo-400/20">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#d4ff4f]/10 text-[#d4ff4f] ring-1 ring-[#d4ff4f]/20">
                     <FileSearch className="h-5 w-5" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="body-6 block truncate font-mono text-slate-100">{s.file}</span>
                     <span className="caption-5 block text-slate-400">{s.detail}</span>
                   </span>
-                  <span className="caption-4 text-indigo-300 group-hover:text-indigo-200">Check →</span>
+                  <span className="caption-4 text-[#d4ff4f] group-hover:text-[#d4ff4f]">Check →</span>
                 </button>
               </li>
             ))}
@@ -124,7 +124,7 @@ export default function ScannerSandbox() {
                   <span
                     key={i}
                     className={`grid aspect-square place-items-center rounded font-mono text-[10px] ${
-                      i >= 24 ? "ring-1 ring-indigo-400/50" : ""
+                      i >= 24 ? "ring-1 ring-[#d4ff4f]/50" : ""
                     } bg-emerald-500/15 text-emerald-300`}
                     style={{ animation: `tm-bit-in .35s ${i * 14}ms cubic-bezier(0.22,1,0.36,1) both` }}
                   >
@@ -154,7 +154,7 @@ export default function ScannerSandbox() {
             </button>
             <Link
               href="/dashboard"
-              className="button-sm inline-flex items-center gap-2 rounded-lg bg-indigo-500 px-3 py-2 text-white transition hover:bg-indigo-400"
+              className="button-sm inline-flex items-center gap-2 rounded-lg bg-[#d4ff4f] px-3 py-2 text-[#131209] transition hover:bg-[#d4ff4f]"
             >
               Trace your own PDFs <ArrowRight className="h-4 w-4" />
             </Link>

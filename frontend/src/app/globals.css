@@ -2,13 +2,14 @@
 
 :root,
 [data-theme="dark"] {
-  --surface: #000000;
+  --surface: #131209;
   --panel: #181818;
   --panel2: #1f1f1f;
   --line: #313131;
   --fg: #ffffff;
   --muted: #9b9b9b;
-  --accent: #7c83ff;
+  --accent: #d4ff4f;
+  --on-accent: #131209;
   color-scheme: dark;
 }
 
@@ -19,7 +20,8 @@
   --line: #dedede;
   --fg: #000000;
   --muted: #666666;
-  --accent: #4f46e5;
+  --accent: #3f5f00;
+  --on-accent: #ffffff;
   color-scheme: light;
 }
 
@@ -31,6 +33,7 @@
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --font-sans: var(--font-geist-sans), sans-serif;
   --font-mono: var(--font-geist-mono), monospace;
   --ease-base: cubic-bezier(0.22, 1, 0.36, 1);
@@ -61,7 +64,7 @@
 
 html,
 body {
-  background: #000000;
+  background: #131209;
   margin: 0;
 }
 
@@ -70,7 +73,7 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { text-wrap: balance; }
 p, li, dd { text-wrap: pretty; }
 section[id] { scroll-margin-top: 6rem; }
-::selection { background: rgba(124, 131, 255, 0.35); }
+::selection { background: rgba(212, 255, 79, 0.3); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 * { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 

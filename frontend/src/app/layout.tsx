@@ -21,7 +21,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <ClerkProvider>
       <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
-        <body className="bg-black text-white antialiased">{children}</body>
+        <body className="bg-[#131209] text-white antialiased">{children}</body>
       </html>
     </ClerkProvider>
   );

@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 
 const LINKS = [
   ["How it works", "#how"],
-  ["Sample check", "#sandbox"],
+  ["Try to strip it", "#strip"],
   ["FAQ", "#faq"],
 ] as const;
 
@@ -46,7 +46,7 @@ export default function SiteNav({ signedIn }: { signedIn: boolean }) {
       <header className="fixed inset-x-0 top-3 z-50 flex justify-center px-3">
         <nav aria-label="Main" className="flex w-full items-center justify-between gap-6 rounded-2xl border border-[#313131] bg-[#181818]/80 p-2 backdrop-blur-md md:w-auto">
           <Link href="/" aria-current="page" className="title-3 flex items-center gap-2 px-2">
-            <FingerprintIcon className="size-6 text-[#7c83ff]" /> TraceMark
+            <FingerprintIcon className="size-6 text-[#d4ff4f]" /> TraceMark
           </Link>
           <div className="hidden items-center gap-1 md:flex">
             {LINKS.map(([text, href]) => (
@@ -76,7 +76,7 @@ export default function SiteNav({ signedIn }: { signedIn: boolean }) {
       <div
         id="mobile-menu"
         inert={!open}
-        className={`fixed inset-0 z-40 flex flex-col gap-2 bg-black/95 px-6 pt-24 backdrop-blur-xl transition-opacity duration-500 md:hidden ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        className={`fixed inset-0 z-40 flex flex-col gap-2 bg-[#131209]/95 px-6 pt-24 backdrop-blur-xl transition-opacity duration-500 md:hidden ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
       >
         {LINKS.map(([text, href], i) => (
           <a

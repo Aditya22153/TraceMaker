@@ -105,7 +105,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                   </div>
                 ) : (
                   <SignInButton mode="modal">
-                    <button className="caption-3 w-full rounded-lg bg-accent px-3 py-1 text-white transition hover:opacity-90">
+                    <button className="caption-3 w-full rounded-lg bg-accent px-3 py-1 text-on-accent transition hover:opacity-90">
                       Sign in
                     </button>
                   </SignInButton>
@@ -144,7 +144,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                   <UserButton />
                 ) : (
                   <SignInButton mode="modal">
-                    <button className="caption-3 rounded-lg bg-accent px-2 py-1 text-white">
+                    <button className="caption-3 rounded-lg bg-accent px-2 py-1 text-on-accent">
                       Sign in
                     </button>
                   </SignInButton>
