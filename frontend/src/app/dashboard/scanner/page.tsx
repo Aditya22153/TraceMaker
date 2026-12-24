@@ -1,20 +1,6 @@
 "use client";
 
-import {
-  BadgeCheck,
-  CalendarClock,
-  CreditCard,
-  FileSearch,
-  Fingerprint,
-  Hash,
-  Loader2,
-  Mail,
-  Phone,
-  RotateCcw,
-  ShieldAlert,
-  ShieldX,
-  UploadCloud,
-} from "lucide-react";
+import { SealCheckIcon as BadgeCheck, ClockIcon as CalendarClock, CreditCardIcon as CreditCard, FileMagnifyingGlassIcon as FileSearch, FingerprintIcon as Fingerprint, HashIcon as Hash, DotsThreeIcon as Loader2, EnvelopeIcon as Mail, PhoneIcon as Phone, ArrowCounterClockwiseIcon as RotateCcw, ShieldWarningIcon as ShieldAlert, ShieldSlashIcon as ShieldX, CloudArrowUpIcon as UploadCloud } from "@phosphor-icons/react";
 import { useSearchParams } from "next/navigation";
 import { DragEvent, Suspense, useEffect, useRef, useState } from "react";
 import DiagramHero from "../../../components/dashboard/DiagramHero";
@@ -147,11 +133,11 @@ function ScannerInner() {
       />
 
       {phase !== "done" && (
-        <section className={`${card} p-5 sm:p-6`}>
+        <section className={`${card} p-4 sm:p-6`}>
           <div className="mb-4 max-w-sm">
             <label className={label}>Compare against</label>
             <select className={input} value={docId} onChange={(e) => setDocId(e.target.value)} disabled={phase === "scanning"}>
-              <option value="auto">Auto-detect master (all documents)</option>
+              <option value="auto">Detect master automatically (all documents)</option>
               {docs.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.title}
@@ -180,14 +166,14 @@ function ScannerInner() {
               <>
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-full">
                   <div
-                    className="h-24 w-full bg-gradient-to-b from-transparent via-amber-400/25 to-transparent"
+                    className="h-24 w-full bg-amber-400/15"
                     style={{ animation: "tm-scan 1.4s ease-in-out infinite alternate" }}
                   />
                 </div>
-                <Loader2 className="relative h-10 w-10 animate-spin text-amber-400" />
-                <p className="relative mt-4 text-lg font-semibold">Scanning {fileName}</p>
-                <p className="relative mt-1 h-5 font-mono text-sm text-amber-400">{STEPS[step]}</p>
-                <div className="relative mt-5 h-1.5 w-64 overflow-hidden rounded-full bg-panel2">
+                <Loader2 className="relative h-10 w-10 animate-pulse text-amber-400" />
+                <p className="title-2 relative mt-4">Scanning {fileName}</p>
+                <p className="body-6 relative mt-1 h-5 font-mono text-amber-400">{STEPS[step]}</p>
+                <div className="relative mt-4 h-1.5 w-64 overflow-hidden rounded-full bg-panel2">
                   <div className="h-full w-full animate-pulse rounded-full bg-amber-400/80" />
                 </div>
               </>
@@ -196,11 +182,11 @@ function ScannerInner() {
                 <div className="grid h-16 w-16 place-items-center rounded-2xl bg-accent/15 text-accent">
                   <UploadCloud className="h-8 w-8" />
                 </div>
-                <p className="mt-4 text-lg font-semibold">Drag & drop the leaked PDF</p>
-                <p className="mt-1 max-w-md text-sm text-muted">
-                  Works on re-printed (“Print to PDF”) and re-uploaded copies — even a single leaked page can be enough.
+                <p className="title-2 mt-4">Drag & drop the leaked PDF</p>
+                <p className="body-6 mt-1 max-w-md text-muted">
+                  Works on reprinted (“Print to PDF”) and uploaded again copies — even a single leaked page can be enough.
                 </p>
-                <span className={`${btnGhost} mt-5`}>
+                <span className={`${btnGhost} mt-4`}>
                   <FileSearch className="h-4 w-4" /> Choose file
                 </span>
               </>
@@ -217,7 +203,7 @@ function ScannerInner() {
           ) : (
             <NoMatchCard result={result} />
           )}
-          <div className="mt-5 flex justify-center">
+          <div className="mt-4 flex justify-center">
             <button className={btnGhost} onClick={reset}>
               <RotateCcw className="h-4 w-4" /> Scan another file
             </button>
@@ -246,21 +232,21 @@ function MatchCard({
   const revoked = b.status === "REVOKED";
   return (
     <section className="overflow-hidden rounded-2xl border border-red-500/40 bg-panel shadow-[0_0_80px_-20px_rgba(239,68,68,0.45)]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-red-500/25 bg-gradient-to-r from-red-500/15 via-red-500/5 to-transparent px-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-red-500/10 px-6 py-4">
         <div className="flex items-center gap-3">
           <ShieldAlert className="h-5 w-5 text-red-500" />
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-red-500">Forensic match</p>
-            <p className="text-xs text-muted">
+            <p className="caption-3 text-red-500">Forensic match</p>
+            <p className="caption-5 text-muted">
               {result.uploaded_filename} · {result.document.title}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="rounded-full border border-line px-2.5 py-1 text-[11px] uppercase tracking-wide text-muted">
+          <span className="caption-5 rounded-full border border-line px-2 py-1 text-muted">
             via {result.method === "metadata" ? "metadata token" : "layout geometry"}
           </span>
-          <span className="rounded-full bg-emerald-500 px-4 py-1.5 text-base font-bold tabular-nums text-white shadow-lg shadow-emerald-500/30">
+          <span className="button-md rounded-full bg-emerald-500 px-4 py-1 tabular-nums text-white shadow-lg shadow-emerald-500/30">
             {result.confidence.toFixed(1)}% Match
           </span>
         </div>
@@ -268,8 +254,8 @@ function MatchCard({
 
       <div className="grid gap-8 p-6 lg:grid-cols-[1.1fr_1fr]">
         <div>
-          <p className="text-xs uppercase tracking-wide text-muted">Leaked by</p>
-          <h2 className="mt-1 flex flex-wrap items-center gap-3 text-3xl font-semibold tracking-tight">
+          <p className="caption-5 text-muted">Leaked by</p>
+          <h2 className="heading-4 mt-1 flex flex-wrap items-center gap-3">
             {b.buyer_name}
             <span
               className={`rounded-md px-2 py-1 text-xs font-semibold ${
@@ -289,9 +275,9 @@ function MatchCard({
             <Field icon={Fingerprint} label="Fingerprint" value={b.fingerprint_hex} mono />
           </dl>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             {revoked ? (
-              <div className="flex items-center gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-sm font-medium text-red-500">
+              <div className="body-5 flex items-center gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2 text-red-500">
                 <ShieldX className="h-4 w-4" /> Access revoked — downloads are blocked
               </div>
             ) : (
@@ -302,7 +288,7 @@ function MatchCard({
                   className={`${btnDanger} px-6 py-3 text-base`}
                   style={confirming ? undefined : { animation: "tm-pulse-ring 1.8s ease-out infinite" }}
                 >
-                  {revoking ? <Loader2 className="h-5 w-5 animate-spin" /> : <ShieldX className="h-5 w-5" />}
+                  {revoking ? <Loader2 className="h-5 w-5 animate-pulse" /> : <ShieldX className="h-5 w-5" />}
                   {confirming ? `Confirm: revoke ${b.buyer_name.split(" ")[0]}` : "Revoke Access"}
                 </button>
                 {confirming && (
@@ -339,8 +325,8 @@ function Field({
   badge?: boolean;
 }) {
   return (
-    <div className="rounded-xl border border-line bg-panel2 p-3.5">
-      <dt className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-muted">
+    <div className="rounded-xl border border-line bg-panel2 p-3">
+      <dt className="caption-5 flex items-center gap-1 text-muted">
         <Icon className="h-3.5 w-3.5" /> {text}
         {badge && (
           <span className="ml-auto flex items-center gap-1 text-emerald-500">
@@ -349,7 +335,7 @@ function Field({
         )}
       </dt>
       <dd className={`mt-1 break-all text-sm font-medium ${mono ? "font-mono" : ""}`}>{value}</dd>
-      {sub && <p className="text-xs text-muted">{sub}</p>}
+      {sub && <p className="caption-5 text-muted">{sub}</p>}
     </div>
   );
 }
@@ -357,9 +343,9 @@ function Field({
 function BitGrid({ cells }: { cells: BitCell[] }) {
   return (
     <div>
-      <p className="text-xs uppercase tracking-wide text-muted">Bit-match breakdown</p>
-      <p className="mt-0.5 text-xs text-muted">32-bit payload = 24-bit buyer id + 8-bit CRC. Each cell is a majority vote across all repeated copies.</p>
-      <div className="mt-4 grid grid-cols-8 gap-1.5">
+      <p className="caption-5 text-muted">Bit-match breakdown</p>
+      <p className="caption-5 mt-0.5 text-muted">32-bit payload = 24-bit buyer id + 8-bit CRC. Each cell is a majority vote across all repeated copies.</p>
+      <div className="mt-4 grid grid-cols-8 gap-1">
         {cells.map((c, i) => {
           const tone =
             c.bit === null
@@ -383,14 +369,14 @@ function BitGrid({ cells }: { cells: BitCell[] }) {
           );
         })}
       </div>
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">
-        <span className="flex items-center gap-1.5">
+      <div className="caption-5 mt-3 flex flex-wrap gap-x-4 gap-y-1 text-muted">
+        <span className="flex items-center gap-1">
           <i className="h-2 w-2 rounded-sm bg-emerald-500" /> ≥90% agreement
         </span>
-        <span className="flex items-center gap-1.5">
+        <span className="flex items-center gap-1">
           <i className="h-2 w-2 rounded-sm bg-amber-500" /> 65–90%
         </span>
-        <span className="flex items-center gap-1.5">
+        <span className="flex items-center gap-1">
           <i className="h-2 w-2 rounded-sm ring-1 ring-accent" /> CRC bits
         </span>
       </div>
@@ -408,11 +394,11 @@ function AnalysisFooter({ result }: { result: TraceResult }) {
     ["CRC-8", a.crc_ok ? "valid" : "n/a"],
   ];
   return (
-    <div className="grid grid-cols-2 gap-px border-t border-line bg-line sm:grid-cols-5">
+    <div className="grid grid-cols-2 gap-px bg-line sm:grid-cols-5">
       {items.map(([k, v]) => (
         <div key={k} className="bg-panel px-4 py-3">
-          <p className="text-[10px] uppercase tracking-wide text-muted">{k}</p>
-          <p className="mt-0.5 text-sm font-semibold tabular-nums">{v}</p>
+          <p className="caption-5 text-muted">{k}</p>
+          <p className="button-sm mt-0.5 tabular-nums">{v}</p>
         </div>
       ))}
     </div>
@@ -428,9 +414,9 @@ function NoMatchCard({ result }: { result: TraceResult }) {
             <FileSearch className="h-6 w-6" />
           </div>
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-500">No buyer identified</p>
-            <h2 className="mt-1 text-xl font-semibold">{result.message}</h2>
-            <p className="mt-2 text-sm text-muted">
+            <p className="caption-3 text-amber-500">No buyer identified</p>
+            <h2 className="heading-6 mt-1">{result.message}</h2>
+            <p className="body-6 mt-2 text-muted">
               {result.uploaded_filename} · compared against <b className="text-fg">{result.document.title}</b>. Only text-based copies can be traced —
               screenshots, OCR or retyped documents carry no layout fingerprint.
             </p>

@@ -56,13 +56,13 @@ export function ConsentCheckboxes({ onAccepted }: ConsentCheckboxesProps) {
 
   return (
     <div className="max-w-md mx-auto p-6 rounded-xl border border-gray-200 bg-white dark:bg-zinc-900 dark:border-zinc-800 space-y-4 shadow-sm">
-      <h2 className="text-lg font-semibold">Before you continue</h2>
-      <p className="text-sm text-gray-600 dark:text-gray-400">
+      <h2 className="title-2">Before you continue</h2>
+      <p className="body-6 text-gray-600 dark:text-gray-400">
         Please review and accept our policies to use TraceMark.
       </p>
 
-      <div className="space-y-3 text-sm">
-        <label className="flex items-start gap-2.5 cursor-pointer">
+      <div className="body-6 space-y-3">
+        <label className="flex items-start gap-2 cursor-pointer">
           <input
             type="checkbox"
             checked={terms}
@@ -78,7 +78,7 @@ export function ConsentCheckboxes({ onAccepted }: ConsentCheckboxesProps) {
           </span>
         </label>
 
-        <label className="flex items-start gap-2.5 cursor-pointer">
+        <label className="flex items-start gap-2 cursor-pointer">
           <input
             type="checkbox"
             checked={privacy}
@@ -94,7 +94,7 @@ export function ConsentCheckboxes({ onAccepted }: ConsentCheckboxesProps) {
           </span>
         </label>
 
-        <label className="flex items-start gap-2.5 cursor-pointer">
+        <label className="flex items-start gap-2 cursor-pointer">
           <input
             type="checkbox"
             checked={marketing}
@@ -107,13 +107,13 @@ export function ConsentCheckboxes({ onAccepted }: ConsentCheckboxesProps) {
         </label>
       </div>
 
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="caption-5 text-red-600">{error}</p>}
 
       <button
         type="button"
         disabled={!canContinue}
         onClick={handleSubmit}
-        className="w-full py-2.5 rounded-lg bg-black text-white dark:bg-white dark:text-black text-sm font-medium disabled:opacity-40 transition"
+        className="body-5 w-full py-2 rounded-lg bg-black text-white dark:bg-white dark:text-black disabled:opacity-40 transition"
       >
         {saving ? "Saving..." : "Continue to TraceMark"}
       </button>

@@ -2,13 +2,13 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'TraceMark — Forensic PDF Protection',
+    name: 'TraceMark: Forensic PDF Protection',
     short_name: 'TraceMark',
     description: 'Automated forensic PDF watermarking and leak tracing.',
     start_url: '/dashboard',
     display: 'standalone',
-    background_color: '#141627',
-    theme_color: '#141627',
+    background_color: '#000000',
+    theme_color: '#000000',
     icons: [
       {
         src: '/icon-192.png',

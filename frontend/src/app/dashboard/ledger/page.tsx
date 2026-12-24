@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, Loader2, RefreshCw, Search, ShieldX } from "lucide-react";
+import { DownloadSimpleIcon as Download, DotsThreeIcon as Loader2, ArrowsClockwiseIcon as RefreshCw, MagnifyingGlassIcon as Search, ShieldSlashIcon as ShieldX } from "@phosphor-icons/react";
 import { useCallback, useEffect, useState } from "react";
 import DiagramHero from "../../../components/dashboard/DiagramHero";
 import { btnDangerGhost, btnGhost, card, input } from "../../../components/ui/styles";
@@ -67,11 +67,11 @@ export default function LedgerPage() {
         description="Each row is a unique fingerprint. Search by name, phone, payment id or fingerprint — and cut off a leaker with one click."
       />
 
-      <section className={`${card} p-4 sm:p-5`}>
+      <section className={`${card} p-4 sm:p-4`}>
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <div className="relative min-w-[220px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-            <input className={`${input} pl-9`} placeholder="Search name, email, phone, payment, fingerprint…" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <input className={`${input} pl-8`} placeholder="Search name, email, phone, payment, fingerprint…" value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
           <select className={`${input} !w-auto`} value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">All statuses</option>
@@ -87,13 +87,13 @@ export default function LedgerPage() {
             ))}
           </select>
           <button className={btnGhost} onClick={load} aria-label="Refresh">
-            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-pulse" : ""}`} />
           </button>
         </div>
 
         <div className="overflow-x-auto rounded-xl border border-line">
-          <table className="w-full min-w-[860px] text-left text-sm">
-            <thead className="bg-panel2 text-[11px] uppercase tracking-wide text-muted">
+          <table className="body-6 w-full min-w-[860px] text-left">
+            <thead className="caption-5 bg-panel2 text-muted">
               <tr>
                 <th className="px-4 py-3 font-medium">#</th>
                 <th className="px-4 py-3 font-medium">Buyer</th>
@@ -108,18 +108,18 @@ export default function LedgerPage() {
             <tbody className="divide-y divide-line">
               {rows.map((d) => (
                 <tr key={d.id} className="transition hover:bg-panel2/60">
-                  <td className="px-4 py-3 font-mono text-xs text-muted">
+                  <td className="caption-5 px-4 py-3 font-mono text-muted">
                     {d.id}
-                    <div className="text-[10px]">{d.fingerprint_hex}</div>
+                    <div className="caption-5">{d.fingerprint_hex}</div>
                   </td>
                   <td className="px-4 py-3">
                     <p className="font-medium">{d.buyer_name}</p>
-                    <p className="text-xs text-muted">{d.buyer_email}</p>
+                    <p className="caption-5 text-muted">{d.buyer_email}</p>
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs">{d.buyer_phone}</td>
-                  <td className="max-w-[180px] truncate px-4 py-3 text-xs">{d.document_title}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-muted">{d.payment_id ?? "—"}</td>
-                  <td className="whitespace-nowrap px-4 py-3 text-xs text-muted">{formatDateTime(d.created_at)}</td>
+                  <td className="caption-5 px-4 py-3 font-mono">{d.buyer_phone}</td>
+                  <td className="caption-5 max-w-[180px] truncate px-4 py-3">{d.document_title}</td>
+                  <td className="caption-5 px-4 py-3 font-mono text-muted">{d.payment_id ?? "—"}</td>
+                  <td className="caption-5 whitespace-nowrap px-4 py-3 text-muted">{formatDateTime(d.created_at)}</td>
                   <td className="px-4 py-3">
                     <span
                       className={`rounded-md px-2 py-1 text-[11px] font-semibold ${
@@ -132,7 +132,7 @@ export default function LedgerPage() {
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-2">
                       <button
-                        className={`${btnGhost} !px-2.5 !py-1.5`}
+                        className={`${btnGhost} !px-2 !py-1`}
                         disabled={d.status === "REVOKED"}
                         onClick={() => triggerDownload(d.download_url)}
                         title={d.status === "REVOKED" ? "Revoked copies cannot be downloaded" : "Download this buyer’s copy"}
@@ -140,8 +140,8 @@ export default function LedgerPage() {
                         <Download className="h-4 w-4" />
                       </button>
                       {d.status === "ACTIVE" && (
-                        <button className={`${btnDangerGhost} !px-2.5 !py-1.5 text-xs`} onClick={() => revoke(d)} disabled={busyId === d.id}>
-                          {busyId === d.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldX className="h-4 w-4" />}
+                        <button className={`${btnDangerGhost} !px-2 !py-1 text-xs`} onClick={() => revoke(d)} disabled={busyId === d.id}>
+                          {busyId === d.id ? <Loader2 className="h-4 w-4 animate-pulse" /> : <ShieldX className="h-4 w-4" />}
                           {pendingRevoke === d.id ? "Confirm?" : "Revoke"}
                         </button>
                       )}
@@ -151,7 +151,7 @@ export default function LedgerPage() {
               ))}
               {!rows.length && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-14 text-center text-sm text-muted">
+                  <td colSpan={8} className="body-6 px-4 py-12 text-center text-muted">
                     {loading ? "Loading ledger…" : "No copies match. Issue one from “Issue & Integrations”."}
                   </td>
                 </tr>
@@ -159,7 +159,7 @@ export default function LedgerPage() {
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-xs text-muted">
+        <p className="caption-5 mt-3 text-muted">
           {rows.length} copies · {active} active · {rows.length - active} revoked
         </p>
       </section>

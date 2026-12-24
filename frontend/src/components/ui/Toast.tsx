@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, Info, X } from "lucide-react";
+import { WarningIcon as AlertTriangle, CheckCircleIcon as CheckCircle2, InfoIcon as Info, XIcon as X } from "@phosphor-icons/react";
 import { createContext, ReactNode, useCallback, useContext, useMemo, useRef, useState } from "react";
 
 type Kind = "success" | "error" | "info";
@@ -62,11 +62,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={t.id}
               role="status"
-              className={`pointer-events-auto flex items-start gap-3 rounded-xl border bg-panel p-3.5 shadow-2xl shadow-black/30 ${tone}`}
+              className={`pointer-events-auto flex items-start gap-3 rounded-xl border bg-panel p-3 shadow-2xl shadow-black/30 ${tone}`}
               style={{ animation: "tm-toast-in .25s ease-out both" }}
             >
               <Icon className="mt-0.5 h-4 w-4 shrink-0" />
-              <p className="flex-1 text-sm leading-snug text-fg">{t.message}</p>
+              <p className="body-6 flex-1 text-fg">{t.message}</p>
               <button onClick={() => dismiss(t.id)} className="text-muted hover:text-fg" aria-label="Dismiss">
                 <X className="h-4 w-4" />
               </button>

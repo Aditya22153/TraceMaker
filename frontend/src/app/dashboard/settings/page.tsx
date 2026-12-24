@@ -69,20 +69,20 @@ export default function SettingsPage() {
   };
 
   return (
-    <main className="max-w-2xl mx-auto px-6 py-10 space-y-8">
+    <main className="max-w-2xl mx-auto px-6 py-8 space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">Settings</h1>
-        <p className="text-sm text-gray-600 dark:text-gray-400">
+        <h1 className="heading-5">Settings</h1>
+        <p className="body-6 text-muted">
           Manage your privacy preferences and account.
         </p>
       </div>
 
       {/* Privacy & Consent */}
-      <section className="p-5 rounded-xl border border-gray-200 dark:border-zinc-800 space-y-4">
-        <h2 className="text-lg font-semibold">Privacy & Consent</h2>
-        <p className="text-sm text-gray-600 dark:text-gray-400">
+      <section className="p-4 rounded-xl border border-line space-y-4">
+        <h2 className="title-2">Privacy & Consent</h2>
+        <p className="body-6 text-muted">
           Review how TraceMark handles your data in our{" "}
-          <Link href="/privacy" className="underline text-blue-600 dark:text-blue-400">
+          <Link href="/privacy" className="underline text-accent">
             Privacy Policy
           </Link>
           .
@@ -93,12 +93,12 @@ export default function SettingsPage() {
             type="button"
             disabled={withdrawing}
             onClick={handleWithdrawMarketing}
-            className="px-4 py-2 rounded-lg border border-gray-300 dark:border-zinc-700 text-sm font-medium hover:bg-gray-50 dark:hover:bg-zinc-800 disabled:opacity-40"
+            className="body-5 px-4 py-2 rounded-lg border border-line hover:bg-panel2 disabled:opacity-40"
           >
-            {withdrawing ? "Updating..." : "Withdraw Marketing Consent"}
+            {withdrawing ? "Updating…" : "Withdraw Marketing Consent"}
           </button>
           {withdrawMessage && (
-            <p className="text-xs text-gray-600 dark:text-gray-400">
+            <p className="caption-5 text-muted">
               {withdrawMessage}
             </p>
           )}
@@ -106,11 +106,11 @@ export default function SettingsPage() {
       </section>
 
       {/* Delete Account */}
-      <section className="p-5 rounded-xl border border-red-300 bg-red-50/40 dark:bg-red-950/20 dark:border-red-900 space-y-3">
-        <h2 className="text-lg font-semibold text-red-700 dark:text-red-400">
+      <section className="p-4 rounded-xl border border-red-500/40 space-y-3">
+        <h2 className="title-2 text-red-500">
           Delete Account
         </h2>
-        <p className="text-sm text-gray-700 dark:text-gray-300">
+        <p className="body-6 text-muted">
           This permanently deletes your TraceMark account, uploaded PDFs,
           delivery records, API keys, and consent logs. This action cannot be
           undone.
@@ -122,19 +122,19 @@ export default function SettingsPage() {
             placeholder="Type DELETE to confirm"
             value={confirmText}
             onChange={(e) => setConfirmText(e.target.value)}
-            className="border border-gray-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-zinc-900 w-full sm:w-56"
+            className="body-6 border border-line rounded-lg px-3 py-2 bg-surface w-full sm:w-56"
           />
           <button
             type="button"
             disabled={confirmText !== "DELETE" || deleting}
             onClick={handleDeleteAccount}
-            className="px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-medium disabled:opacity-40"
+            className="body-5 px-4 py-2 rounded-lg bg-red-600 text-white disabled:opacity-40"
           >
-            {deleting ? "Deleting..." : "Permanently Delete Account"}
+            {deleting ? "Deleting…" : "Permanently Delete Account"}
           </button>
         </div>
 
-        {deleteError && <p className="text-xs text-red-600">{deleteError}</p>}
+        {deleteError && <p className="caption-5 text-red-600">{deleteError}</p>}
       </section>
     </main>
   );

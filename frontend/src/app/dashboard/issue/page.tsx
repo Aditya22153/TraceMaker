@@ -1,23 +1,7 @@
 "use client";
 
 import { useAuth } from "@clerk/nextjs";
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Copy,
-  Download,
-  KeyRound,
-  Loader2,
-  Mail,
-  MessageCircle,
-  PlayCircle,
-  Plus,
-  ShieldCheck,
-  Terminal,
-  Trash2,
-  Webhook,
-} from "lucide-react";
-import Link from "next/link";
+import { WarningIcon as AlertTriangle, CheckCircleIcon as CheckCircle2, CopyIcon as Copy, DownloadSimpleIcon as Download, KeyIcon as KeyRound, DotsThreeIcon as Loader2, EnvelopeIcon as Mail, ChatCircleIcon as MessageCircle, PlayCircleIcon as PlayCircle, PlusIcon as Plus, ShieldCheckIcon as ShieldCheck, TerminalWindowIcon as Terminal, TrashIcon as Trash2, WebhooksLogoIcon as Webhook } from "@phosphor-icons/react";
 import { useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useCallback, useEffect, useState } from "react";
 import DiagramHero from "../../../components/dashboard/DiagramHero";
@@ -224,15 +208,15 @@ function IssueInner() {
         description="Issue copies by hand, or let the Razorpay webhook generate and deliver them the moment a payment is captured."
       />
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         {/* ---------------------------------------------------------- manual issue */}
         <section className={`${card} p-6`}>
-          <h2 className="flex items-center gap-2 text-base font-semibold">
+          <h2 className="button-md flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-accent" /> Issue Fingerprinted Copy
           </h2>
-          <p className="mt-1 text-sm text-muted">Generates the unique PDF immediately and downloads it — perfect for testing.</p>
+          <p className="body-6 mt-1 text-muted">Generates the unique PDF immediately and downloads it — perfect for testing.</p>
 
-          <form onSubmit={submit} className="mt-5 space-y-4">
+          <form onSubmit={submit} className="mt-4 space-y-4">
             <div>
               <label className={label}>Master PDF</label>
               <select className={input} value={docId} onChange={(e) => setDocId(e.target.value)} disabled={loading || !docs.length}>
@@ -258,36 +242,18 @@ function IssueInner() {
               <label className={label}>Email</label>
               <input className={input} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="asha@example.com" required />
             </div>
-
-            <label className="flex items-start gap-2.5 text-xs leading-relaxed text-muted cursor-pointer">
-              <input
-                type="checkbox"
-                checked={buyerConsent}
-                onChange={(e) => setBuyerConsent(e.target.checked)}
-                required
-                className="mt-0.5 h-4 w-4 rounded border-line accent-accent"
-              />
-              <span>
-                I confirm I have the buyer&apos;s consent to process their name, email, and phone number solely for forensic PDF watermarking and delivery, per the{" "}
-                <Link href="/privacy" className="underline text-fg hover:text-accent">
-                  Privacy Policy
-                </Link>
-                .
-              </span>
-            </label>
-
-            <button type="submit" className={`${btnPrimary} w-full`} disabled={busy || !docs.length || !buyerConsent}>
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+            <button type="submit" className={`${btnPrimary} w-full`} disabled={busy || !docs.length}>
+              {busy ? <Loader2 className="h-4 w-4 animate-pulse" /> : <Download className="h-4 w-4" />}
               {busy ? "Embedding fingerprint…" : "Generate & download"}
             </button>
           </form>
 
           {issued && (
-            <div className="mt-5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm">
+            <div className="body-6 mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
               <p className="flex items-center gap-2 font-medium text-emerald-500">
                 <CheckCircle2 className="h-4 w-4" /> Copy #{issued.id} issued to {issued.buyer_name}
               </p>
-              <dl className="mt-2 grid grid-cols-[110px_1fr] gap-y-1 text-xs">
+              <dl className="caption-5 mt-2 grid grid-cols-[110px_1fr] gap-y-1">
                 <dt className="text-muted">Fingerprint</dt>
                 <dd className="font-mono">{issued.fingerprint_hex}</dd>
                 <dt className="text-muted">Issued</dt>
@@ -307,12 +273,12 @@ function IssueInner() {
 
         {/* ---------------------------------------------------------- razorpay */}
         <section className={`${card} p-6`}>
-          <h2 className="flex items-center gap-2 text-base font-semibold">
+          <h2 className="button-md flex items-center gap-2">
             <Webhook className="h-4 w-4 text-accent" /> Razorpay Webhook Setup
           </h2>
-          <p className="mt-1 text-sm text-muted">Fully automatic delivery on every captured payment.</p>
+          <p className="body-6 mt-1 text-muted">Fully automatic delivery on every captured payment.</p>
 
-          <label className={`${label} mt-5`}>Webhook URL</label>
+          <label className={`${label} mt-4`}>Webhook URL</label>
           <div className="flex gap-2">
             <input readOnly className={`${input} font-mono text-xs`} value={webhookUrl} onFocus={(e) => e.currentTarget.select()} />
             <button className={btnGhost} onClick={() => copy(webhookUrl, "Webhook URL")} aria-label="Copy webhook URL">
@@ -320,12 +286,12 @@ function IssueInner() {
             </button>
           </div>
           {webhookUrl.includes("localhost") && (
-            <p className="mt-2 text-xs text-amber-500">
+            <p className="caption-5 mt-2 text-amber-500">
               Razorpay cannot reach localhost — expose it with a tunnel (e.g. <code className="font-mono">ngrok http 8000</code>) or deploy the backend.
             </p>
           )}
 
-          <ol className="mt-4 space-y-2 text-sm text-muted">
+          <ol className="body-6 mt-4 space-y-2 text-muted">
             <li>
               <b className="text-fg">1.</b> Razorpay Dashboard → Settings → Webhooks → <i>Add new webhook</i>.
             </li>
@@ -340,31 +306,31 @@ function IssueInner() {
             </li>
           </ol>
           <div className="relative mt-2">
-            <pre className="overflow-x-auto rounded-lg bg-surface p-3 pr-10 font-mono text-[11px] leading-relaxed text-muted">{noteSnippet}</pre>
+            <pre className="caption-5 overflow-x-auto rounded-lg bg-surface p-3 pr-10 font-mono text-muted">{noteSnippet}</pre>
             <button className="absolute right-2 top-2 text-muted hover:text-fg" onClick={() => copy(noteSnippet, "Notes snippet")} aria-label="Copy snippet">
               <Copy className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-2 text-xs">
+          <div className="caption-5 mt-4 flex flex-wrap gap-2">
             <Chip ok={!!config?.signature_secret_configured} text="Signature secret" />
             <Chip ok={!!config?.email_configured} text="Email (Resend)" icon={<Mail className="h-3 w-3" />} />
             <Chip ok={!!config?.whatsapp_configured} text="WhatsApp Cloud" icon={<MessageCircle className="h-3 w-3" />} />
             <Chip ok={!!config?.revoke_webhook_configured} text="Revoke hook" />
           </div>
 
-          <div className="mt-5 rounded-xl border border-dashed border-accent/40 bg-accent/5 p-4">
-            <p className="text-sm font-medium">Test the full flow instantly</p>
-            <p className="mt-1 text-xs text-muted">
+          <div className="mt-4 rounded-xl border border-dashed border-accent/40 bg-accent/5 p-4">
+            <p className="body-5">Test the full flow instantly</p>
+            <p className="caption-5 mt-1 text-muted">
               Builds a signed <code className="font-mono">payment.captured</code> event for{" "}
               <b className="text-fg">{selected?.title ?? "your master"}</b>, verifies the signature and generates the buyer’s copy — exactly like production.
             </p>
             <button className={`${btnPrimary} mt-3`} onClick={simulate} disabled={simBusy || !docs.length || config?.simulation_enabled === false}>
-              {simBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlayCircle className="h-4 w-4" />}
+              {simBusy ? <Loader2 className="h-4 w-4 animate-pulse" /> : <PlayCircle className="h-4 w-4" />}
               Simulate Razorpay Payment
             </button>
             {sim && (
-              <div className="mt-4 space-y-1 rounded-lg bg-surface p-3 text-xs">
+              <div className="caption-5 mt-4 space-y-1 rounded-lg bg-surface p-3">
                 <Row k="Payment" v={sim.payment_id} mono />
                 <Row k="Signature" v={`${sim.signature.slice(0, 22)}…`} mono />
                 <Row k="Status" v={sim.status} />
@@ -382,19 +348,19 @@ function IssueInner() {
       </div>
 
       {/* ---------------------------------------------------------- developer api keys */}
-      <section className={`${card} mt-5 p-6`}>
+      <section className={`${card} mt-4 p-6`}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="flex items-center gap-2 text-base font-semibold">
+            <h2 className="button-md flex items-center gap-2">
               <KeyRound className="h-4 w-4 text-accent" /> Developer API Keys
             </h2>
-            <p className="mt-1 text-sm text-muted">
-              Generate secret keys (<code className="font-mono text-xs text-fg">tm_live_…</code>) to issue fingerprinted copies programmatically from your own checkout or backend.
+            <p className="body-6 mt-1 text-muted">
+              Generate secret keys (<code className="caption-5 font-mono text-fg">tm_live_…</code>) to issue fingerprinted copies programmatically from your own checkout or backend.
             </p>
           </div>
         </div>
 
-        <div className="mt-5 grid gap-6 lg:grid-cols-2">
+        <div className="mt-4 grid gap-6 lg:grid-cols-2">
           {/* Left column: Create + Active keys */}
           <div>
             <form onSubmit={createApiKey} className="flex flex-col gap-2 sm:flex-row">
@@ -406,18 +372,18 @@ function IssueInner() {
                 maxLength={64}
               />
               <button type="submit" className={`${btnPrimary} shrink-0`} disabled={creatingKey || !isSignedIn}>
-                {creatingKey ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                {creatingKey ? <Loader2 className="h-4 w-4 animate-pulse" /> : <Plus className="h-4 w-4" />}
                 {creatingKey ? "Creating…" : "Create API Key"}
               </button>
             </form>
 
             {newlyCreatedKey && (
-              <div className="mt-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs">
-                <p className="flex items-center gap-1.5 font-medium text-amber-400">
+              <div className="caption-5 mt-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
+                <p className="flex items-center gap-1 font-medium text-amber-400">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
                   Copy your secret key now — for security, it will never be shown again.
                 </p>
-                <div className="mt-2.5 flex gap-2">
+                <div className="mt-2 flex gap-2">
                   <input
                     readOnly
                     className={`${input} font-mono text-xs`}
@@ -436,26 +402,26 @@ function IssueInner() {
               </div>
             )}
 
-            <div className="mt-5">
+            <div className="mt-4">
               <div className="flex items-center justify-between">
                 <span className={label}>Active Keys ({keys.length})</span>
               </div>
 
               {keysLoading ? (
-                <div className="mt-2 flex items-center gap-2 rounded-xl border border-line bg-surface p-4 text-xs text-muted">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading active keys…
+                <div className="caption-5 mt-2 flex items-center gap-2 rounded-xl border border-line bg-surface p-4 text-muted">
+                  <Loader2 className="h-3.5 w-3.5 animate-pulse" /> Loading active keys…
                 </div>
               ) : keys.length === 0 ? (
-                <div className="mt-2 rounded-xl border border-dashed border-line p-4 text-xs text-muted">
+                <div className="caption-5 mt-2 rounded-xl border border-dashed border-line p-4 text-muted">
                   No active API keys yet. Create one above to authenticate <code className="font-mono text-fg">POST /api/v1/issue</code> requests.
                 </div>
               ) : (
                 <div className="mt-2 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
                   {keys.map((k) => (
-                    <div key={k.id} className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
+                    <div key={k.id} className="caption-5 flex items-center justify-between gap-3 px-4 py-3">
                       <div className="min-w-0">
                         <p className="truncate font-medium text-fg">{k.name || "Untitled Key"}</p>
-                        <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted">
+                        <div className="caption-5 mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-muted">
                           <code className="font-mono text-fg">{k.key_prefix}…</code>
                           <span>Created {formatDateTime(k.created_at)}</span>
                           <span>Last used: {k.last_used_at ? formatDateTime(k.last_used_at) : "Never"}</span>
@@ -468,7 +434,7 @@ function IssueInner() {
                         className={`${btnGhost} shrink-0 text-rose-400 hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300`}
                         aria-label={`Revoke ${k.name}`}
                       >
-                        {revokingId === k.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                        {revokingId === k.id ? <Loader2 className="h-3.5 w-3.5 animate-pulse" /> : <Trash2 className="h-3.5 w-3.5" />}
                         Revoke
                       </button>
                     </div>
@@ -481,19 +447,19 @@ function IssueInner() {
           {/* Right column: cURL example */}
           <div className="flex flex-col">
             <div className="flex items-center justify-between">
-              <span className={`${label} flex items-center gap-1.5`}>
+              <span className={`${label} flex items-center gap-1`}>
                 <Terminal className="h-3.5 w-3.5 text-accent" /> Quickstart — Issue via API
               </span>
               <button
                 type="button"
-                className="inline-flex items-center gap-1 text-xs text-muted hover:text-fg"
+                className="caption-5 inline-flex items-center gap-1 text-muted hover:text-fg"
                 onClick={() => copy(curlSnippet, "cURL example")}
               >
                 <Copy className="h-3.5 w-3.5" /> Copy cURL
               </button>
             </div>
             <div className="relative mt-1 flex-1">
-              <pre className="h-full overflow-x-auto rounded-xl border border-line bg-surface p-4 pr-10 font-mono text-[11px] leading-relaxed text-muted">
+              <pre className="caption-5 h-full overflow-x-auto rounded-xl border border-line bg-surface p-4 pr-10 font-mono text-muted">
                 {curlSnippet}
               </pre>
               <button
@@ -515,7 +481,7 @@ function IssueInner() {
 function Chip({ ok, text, icon }: { ok: boolean; text: string; icon?: React.ReactNode }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${
+      className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 ${
         ok ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-500" : "border-line text-muted"
       }`}
     >
