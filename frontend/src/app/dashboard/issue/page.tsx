@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuth } from "@clerk/nextjs";
-import { WarningIcon as AlertTriangle, CheckCircleIcon as CheckCircle2, CopyIcon as Copy, DownloadSimpleIcon as Download, KeyIcon as KeyRound, DotsThreeIcon as Loader2, EnvelopeIcon as Mail, ChatCircleIcon as MessageCircle, PlayCircleIcon as PlayCircle, PlusIcon as Plus, ShieldCheckIcon as ShieldCheck, TerminalWindowIcon as Terminal, TrashIcon as Trash2, WebhooksLogoIcon as Webhook } from "@phosphor-icons/react";
+4544import { WarningIcon as AlertTriangle, CheckCircleIcon as CheckCircle2, CopyIcon as Copy, DownloadSimpleIcon as Download, KeyIcon as KeyRound, DotsThreeIcon as Loader2, EnvelopeIcon as Mail, ChatCircleIcon as MessageCircle, PlayCircleIcon as PlayCircle, PlusIcon as Plus, ShieldCheckIcon as ShieldCheck, TerminalWindowIcon as Terminal, TrashIcon as Trash2, WebhooksLogoIcon as Webhook } from "@phosphor-icons/react";
 import { useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useCallback, useEffect, useState } from "react";
 import DiagramHero from "../../../components/dashboard/DiagramHero";
@@ -40,6 +40,7 @@ function IssueInner() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [buyerConsent, setBuyerConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [issued, setIssued] = useState<Delivery | null>(null);
   const [config, setConfig] = useState<WebhookConfig | null>(null);
@@ -95,6 +96,7 @@ function IssueInner() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!docId) return toast.error("Upload a master PDF first.");
+    if (!buyerConsent) return toast.error("Please confirm buyer consent before issuing.");
     setBusy(true);
     try {
       const d = await api.issue({ document_id: docId, name, email, phone });
