@@ -328,6 +328,14 @@ export default async function Landing() {
           Open the dashboard <ArrowRight className="h-4 w-4" />
         </Link>
         <p className="mt-16 text-xs text-slate-600">© {new Date().getFullYear()} TraceMark · Forensic PDF fingerprinting</p>
+    <div className="mt-3 flex justify-center gap-6 text-xs text-slate-500">
+      <Link href="/privacy" className="hover:text-slate-300 hover:underline">
+        Privacy Policy
+      </Link>
+      <Link href="/delete-account" className="hover:text-slate-300 hover:underline">
+        Delete Account
+      </Link>
+   </div>
       </section>
     </div>
   );
